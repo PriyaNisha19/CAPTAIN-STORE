@@ -415,6 +415,7 @@ function sendOrderToWhatsApp(){
   const box = document.getElementById("orderSummary");
   box.textContent = summary;
   box.style.display = "block";
+    document.getElementById("whatsappOrderBtn").style.display = "inline-block";
 }
 function orderProduct(name){
   const msg = `Hello ANNAA MASALA, I would like to order/enquire about: ${name}. Please share the price and availability.`;
