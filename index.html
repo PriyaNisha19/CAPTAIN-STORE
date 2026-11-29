@@ -350,16 +350,6 @@ function saveCheckoutDetails(){
   checkoutDetails = {name,mobile,address,pincode};
   alert("Delivery details saved successfully!");
 }
-  function showOrderSummary(){
-  if(cart.length===0){
-    alert("Your cart is empty!");
-    return;
-  }
-
-  if(!checkoutDetails.name || !checkoutDetails.mobile || !checkoutDetails.address){
-    alert("Please save your delivery details first!");
-    return;
-  }
 
 function sendOrderToWhatsApp(){
   if(cart.length===0){
