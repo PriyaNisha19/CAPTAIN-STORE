@@ -207,7 +207,9 @@ function render(){
     const i = products.indexOf(p);
     return `
     <article class="product">
-      <div class="pic">${p.emoji}</div>
+      <div class="pic">
+  <img src="${getProductImage(p.name)}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain;">
+</div>
       <div class="pbody">
         <h3>${p.name}</h3>
         <p>${p.desc}</p>
