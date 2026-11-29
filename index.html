@@ -298,6 +298,7 @@ document.querySelectorAll(".cat").forEach(btn=>btn.addEventListener("click",()=>
 document.getElementById("search").addEventListener("input",render);
 document.getElementById("sort").addEventListener("change",render);
 document.getElementById("year").textContent=new Date().getFullYear();
+  updateCartCount();
 render();
 </script>
 </body>
