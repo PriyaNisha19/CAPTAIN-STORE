@@ -194,7 +194,24 @@ const products = [
   let cart = [];
 let activeCategory = "All";
 const grid = document.getElementById("productGrid");
+function getProductImage(name){
+  const images = {
+    "Biryani Masala":"BIRIYANI-MASALA.jpeg",
+    "Chicken 65 Masala":"CHICKEN-65-MASALA.jpeg",
+    "Chicken Masala":"CHICKEN-MASALA.jpeg",
+    "Malli Thool":"CORIANDER-POWDER.jpeg",
+    "Fish Kolambu Masala":"FISH-CURRY-MASALA.jpeg",
+    "Fish Fry Masala":"FISH-FRY-MASALA.jpeg",
+    "Garam Masala":"GARAM-MASALA.jpeg",
+    "Kolambu Masala":"KOLAMBU-MASALA.jpeg",
+    "Mutton Masala":"MUTTON-MASALA.jpeg",
+    "Rasam Powder":"RASAM-POWDER.jpeg",
+    "Sambar Powder":"SAMBAR-POWDER.jpeg",
+    "Turmeric Powder":"TURMERIC-POWDER.jpeg"
+  };
 
+  return images[name] || "";
+}
 function render(){
   const term = document.getElementById("search").value.trim().toLowerCase();
   let list = products.filter(p => (activeCategory==="All" || p.cat===activeCategory) && p.name.toLowerCase().includes(term));
