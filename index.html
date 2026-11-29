@@ -361,6 +361,7 @@ function saveCheckoutDetails(){
     return;
   }
 
+
 function sendOrderToWhatsApp(){
   if(cart.length===0){
     alert("Your cart is empty!");
@@ -372,17 +373,26 @@ function sendOrderToWhatsApp(){
     return;
   }
 
- 
-function sendOrderToWhatsApp(){
-  if(cart.length===0){
-    alert("Your cart is empty!");
-    return;
-  }
+  const total = cart.reduce((sum,item)=>sum+item.price*item.qty,0);
 
-  if(!checkoutDetails.name || !checkoutDetails.mobile || !checkoutDetails.address){
-    alert("Please save your delivery details first!");
-    return;
-  }
+  const message = [
+    "NEW ORDER - CAPTAIN STORE",
+    "",
+    "Customer: "+checkoutDetails.name,
+    "Mobile: "+checkoutDetails.mobile,
+    "Address: "+checkoutDetails.address,
+    "Pincode: "+(checkoutDetails.pincode || "Not provided"),
+    "",
+    ...cart.map(item =>
+      item.name+" ("+item.size+") x "+item.qty+" = Rs."+item.price*item.qty
+    ),
+    "",
+    "Total: Rs."+total
+  ].join("\n");
+
+  window.location.href = "https://wa.me/918754113281?text="+encodeURIComponent(message);
+}
+
 
   const total = cart.reduce((sum,item)=>sum+item.price*item.qty,0);
 
