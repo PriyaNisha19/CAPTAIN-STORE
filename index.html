@@ -189,20 +189,23 @@ function render(){
     list.sort((a,b)=>a.name.localeCompare(b.name));
   }
 
-  grid.innerHTML = list.length ? list.map(p => `
+  grid.innerHTML = list.length ? list.map(p => {
+    const i = products.indexOf(p);
+    return `
     <article class="product">
       <div class="pic">${p.emoji}</div>
       <div class="pbody">
         <h3>${p.name}</h3>
         <p>${p.desc}</p>
-        <div class="price">
-          ${p.sizes.map(s => `<div>${s[0]} — ₹${s[1]}</div>`).join("")}
-        </div>
-        <button class="btn order" onclick="orderProduct('${p.name}')">Order on WhatsApp</button>
+        <select id="size-${i}">
+          ${p.sizes.map((s,j) => `<option value="${j}">${s[0]} — ₹${s[1]}</option>`).join("")}
+        </select>
+        <input id="qty-${i}" type="number" min="1" value="1">
+        <button class="btn" onclick="addToCart(${i})">Add to Cart</button>
       </div>
-    </article>`).join("") : '<div class="empty">No products found. Try another search.</div>';
+    </article>`;
+  }).join("") : '<div class="empty">No products found. Try another search.</div>';
 }
-
 function orderProduct(name){
   const msg = `Hello ANNAA MASALA, I would like to order/enquire about: ${name}. Please share the price and availability.`;
   window.open("https://wa.me/918754113281?text="+encodeURIComponent(msg),"_blank");
