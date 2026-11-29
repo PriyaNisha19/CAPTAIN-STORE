@@ -171,17 +171,29 @@ const products = [
 ];
 let activeCategory = "All";
 const grid = document.getElementById("productGrid");
+
 function render(){
   const term = document.getElementById("search").value.trim().toLowerCase();
   let list = products.filter(p => (activeCategory==="All" || p.cat===activeCategory) && p.name.toLowerCase().includes(term));
-  if(document.getElementById("sort").value==="az") list.sort((a,b)=>a.name.localeCompare(b.name));
+
+  if(document.getElementById("sort").value==="az") {
+    list.sort((a,b)=>a.name.localeCompare(b.name));
+  }
+
   grid.innerHTML = list.length ? list.map(p => `
     <article class="product">
       <div class="pic">${p.emoji}</div>
-      <div class="pbody"><h3>${p.name}</h3><p>${p.desc}</p><div class="price">Price: Ask us</div>
-      <button class="btn order" onclick="orderProduct('${p.name}')">Order on WhatsApp</button></div>
+      <div class="pbody">
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <div class="price">
+          ${p.sizes.map(s => `<div>${s[0]} — ₹${s[1]}</div>`).join("")}
+        </div>
+        <button class="btn order" onclick="orderProduct('${p.name}')">Order on WhatsApp</button>
+      </div>
     </article>`).join("") : '<div class="empty">No products found. Try another search.</div>';
 }
+
 function orderProduct(name){
   const msg = `Hello ANNAA MASALA, I would like to order/enquire about: ${name}. Please share the price and availability.`;
   window.open("https://wa.me/918754113281?text="+encodeURIComponent(msg),"_blank");
