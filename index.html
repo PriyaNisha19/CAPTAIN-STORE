@@ -206,6 +206,87 @@ function render(){
     </article>`;
   }).join("") : '<div class="empty">No products found. Try another search.</div>';
 }
+  function updateCartCount(){
+  document.getElementById("cartCount").textContent =
+    cart.reduce((sum,item)=>sum+item.qty,0);
+}
+
+function addToCart(index){
+  const product = products[index];
+  const sizeIndex = Number(document.getElementById("size-"+index).value);
+  const qty = Number(document.getElementById("qty-"+index).value);
+  const size = product.sizes[sizeIndex];
+
+  if(!Number.isInteger(qty) || qty < 1){
+    alert("Please enter a valid quantity");
+    return;
+  }
+
+  const existing = cart.find(item =>
+    item.name===product.name && item.size===size[0]
+  );
+
+  if(existing){
+    existing.qty += qty;
+  } else {
+    cart.push({
+      name:product.name,
+      size:size[0],
+      price:size[1],
+      qty:qty
+    });
+  }
+
+  updateCartCount();
+  alert("Added to cart!");
+}
+
+function renderCart(){
+  const items = document.getElementById("cartItems");
+
+  if(cart.length===0){
+    items.innerHTML = "<p>Your cart is empty.</p>";
+  } else {
+    items.innerHTML = cart.map((item,i)=>`
+      <div style="padding:12px;border-bottom:1px solid #ddd">
+        <b>${item.name}</b><br>
+        ${item.size} — ₹${item.price}<br>
+        <button onclick="changeCartQty(${i},-1)">−</button>
+        ${item.qty}
+        <button onclick="changeCartQty(${i},1)">+</button>
+        <button onclick="removeCartItem(${i})">Remove</button>
+        <br>Subtotal: ₹${item.price*item.qty}
+      </div>
+    `).join("");
+  }
+
+  const total = cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+  document.getElementById("cartTotal").textContent = "Total: ₹"+total;
+}
+
+function changeCartQty(index,change){
+  cart[index].qty += change;
+  if(cart[index].qty<=0) cart.splice(index,1);
+  updateCartCount();
+  renderCart();
+}
+
+function removeCartItem(index){
+  cart.splice(index,1);
+  updateCartCount();
+  renderCart();
+}
+
+function openCart(){
+  document.getElementById("products").style.display="none";
+  document.getElementById("cartSection").style.display="block";
+  renderCart();
+}
+
+function closeCart(){
+  document.getElementById("cartSection").style.display="none";
+  document.getElementById("products").style.display="block";
+}
 function orderProduct(name){
   const msg = `Hello ANNAA MASALA, I would like to order/enquire about: ${name}. Please share the price and availability.`;
   window.open("https://wa.me/918754113281?text="+encodeURIComponent(msg),"_blank");
