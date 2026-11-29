@@ -1,0 +1,11 @@
+{
+  "name": "CAPTAIN STORE",
+  "short_name": "CAPTAIN STORE",
+  "description": "CAPTAIN STORE - Groceries and ANNAA MASALA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#c9a227",
+  "orientation": "portrait"
+}
