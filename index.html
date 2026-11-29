@@ -143,19 +143,31 @@ footer {
 <a class="float-wa" target="_blank" rel="noopener" href="https://wa.me/918754113281?text=Hello%20ANNAA%20MASALA%2C%20I%20would%20like%20to%20enquire%20about%20your%20products.">WhatsApp Us</a>
 
 <script>
-const products = [
-  {name:"Turmeric Powder",cat:"Masalas",emoji:"🟡",desc:"A kitchen essential"},
-  {name:"Chilli Powder",cat:"Masalas",emoji:"🌶️",desc:"For flavour and colour"},
-  {name:"Coriander Powder",cat:"Masalas",emoji:"🟤",desc:"Fresh everyday seasoning"},
-  {name:"Cumin Seeds",cat:"Masalas",emoji:"🌰",desc:"Aromatic whole spice"},
-  {name:"Raw Rice",cat:"Rice & Grains",emoji:"🍚",desc:"For everyday meals"},
-  {name:"Toor Dal",cat:"Rice & Grains",emoji:"🫘",desc:"A daily pantry staple"},
-  {name:"Green Gram",cat:"Rice & Grains",emoji:"🫛",desc:"Versatile pulses"},
-  {name:"Wheat Flour",cat:"Rice & Grains",emoji:"🌾",desc:"For your daily cooking"},
-  {name:"Cooking Oil",cat:"Essentials",emoji:"🫗",desc:"Everyday cooking essential"},
-  {name:"Sugar",cat:"Essentials",emoji:"🍚",desc:"Pantry essential"},
-  {name:"Salt",cat:"Essentials",emoji:"🧂",desc:"A must-have ingredient"},
-  {name:"Tea",cat:"Essentials",emoji:"🍵",desc:"For your tea-time break"}
+const products = [ 
+  {name:"Chilli Powder",cat:"Masalas",emoji:"🌶️",desc:"ANNAA MASALA",sizes:[["50g",27],["100g",55],["500g",275]]},
+  {name:"Turmeric Powder",cat:"Masalas",emoji:"🟡",desc:"ANNAA MASALA",sizes:[["50g",20],["100g",40],["500g",200]]},
+  {name:"Chicken Masala",cat:"Masalas",emoji:"🍗",desc:"ANNAA MASALA",sizes:[["50g",36],["100g",65],["500g",325]]},
+  {name:"Sambar Powder",cat:"Masalas",emoji:"🥣",desc:"ANNAA MASALA",sizes:[["50g",30],["100g",60],["500g",300]]},
+  {name:"Rasam Powder",cat:"Masalas",emoji:"🍲",desc:"ANNAA MASALA",sizes:[["50g",30],["100g",60],["500g",300]]},
+  {name:"Garam Masala",cat:"Masalas",emoji:"🌿",desc:"ANNAA MASALA",sizes:[["50g",30],["100g",60],["500g",300]]},
+  {name:"Mutton Masala",cat:"Masalas",emoji:"🍖",desc:"ANNAA MASALA",sizes:[["50g",30],["100g",60],["500g",300]]},
+  {name:"Fish Kolambu Masala",cat:"Masalas",emoji:"🐟",desc:"ANNAA MASALA",sizes:[["₹10 packet",10],["50g",25]]},
+  {name:"Chicken 65 Masala",cat:"Masalas",emoji:"🍗",desc:"ANNAA MASALA",sizes:[["50g",37],["100g",75]]},
+  {name:"Biryani Masala",cat:"Masalas",emoji:"🍛",desc:"ANNAA MASALA",sizes:[["50g",35],["100g",70]]},
+  {name:"Kolambu Masala",cat:"Masalas",emoji:"🥘",desc:"ANNAA MASALA",sizes:[["50g",25],["100g",50],["500g",250]]},
+  {name:"Pepper Powder",cat:"Masalas",emoji:"⚫",desc:"ANNAA MASALA",sizes:[["100g",140]]},
+  {name:"Perungeeraga Podi",cat:"Masalas",emoji:"🌱",desc:"ANNAA MASALA",sizes:[["100g",50]]},
+  {name:"Seeraga Podi",cat:"Masalas",emoji:"🌿",desc:"ANNAA MASALA",sizes:[["50g",30],["100g",60]]},
+  {name:"Malli Thool",cat:"Masalas",emoji:"🟤",desc:"ANNAA MASALA",sizes:[["100g",50]]},
+  {name:"Idly Podi",cat:"Masalas",emoji:"🫙",desc:"ANNAA MASALA",sizes:[["100g",60]]},
+  {name:"Fish Fry Masala",cat:"Masalas",emoji:"🐟",desc:"ANNAA MASALA",sizes:[["50g",35],["100g",70]]},
+  {name:"Gold Winner Oil",cat:"Oils",emoji:"🫗",desc:"Oil",sizes:[["500ml",109]]},
+  {name:"Deepam Oil (Vilakku Yettrum Ennai)",cat:"Oils",emoji:"🪔",desc:"Packet",sizes:[["500ml packet",109],["35ml packet",30]]},
+  {name:"VVD Gold Coconut Oil",cat:"Oils",emoji:"🥥",desc:"Bottle",sizes:[["100ml bottle",70],["20ml bottle",20]]},
+  {name:"Surf Excel Washing Soap",cat:"Bathing & Washing",emoji:"🧼",desc:"Washing soap",sizes:[["500g",95]]},
+  {name:"Lux Bathing Soap",cat:"Bathing & Washing",emoji:"🧴",desc:"Bathing soap",sizes:[["42g",42]]},
+  {name:"Santoor Bathing Soap",cat:"Bathing & Washing",emoji:"🧼",desc:"Bathing soap",sizes:[["42g",42]]},
+  {name:"Mysore Sandal Bathing Soap",cat:"Bathing & Washing",emoji:"🧼",desc:"Bathing soap",sizes:[["75g",42]]}
 ];
 let activeCategory = "All";
 const grid = document.getElementById("productGrid");
