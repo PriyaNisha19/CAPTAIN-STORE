@@ -1,4 +1,4 @@
-const CACHE_NAME = "captain-store-v1";
+const CACHE_NAME = "captain-store-v2";
 
 const FILES_TO_CACHE = [
   "./",
