@@ -606,9 +606,9 @@ msg.innerHTML = `
 
   <button onclick="saveCustomerProfile()">Save Profile</button>
   <p id="profileMessage"></p>
-  <button onclick="customerLogout()">Logout</button>
+    <button onclick="customerLogout()">Logout</button>
 `;
-
+}
 
 async function customerLogout() {
   const { error } = await captainSupabase.auth.signOut();
