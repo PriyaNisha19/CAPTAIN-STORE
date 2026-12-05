@@ -763,6 +763,7 @@ async function saveCustomerProfile() {
     : "Profile saved successfully!";
 }
 
+
 async function restoreCustomerSession() {
   const { data: { session }, error } =
     await captainSupabase.auth.getSession();
@@ -785,47 +786,97 @@ async function restoreCustomerSession() {
       .eq("id", user.id)
       .maybeSingle();
 
+  const savedName =
+    profile?.full_name || user.user_metadata.full_name || "";
+
   msg.innerHTML = `
-    <div class="captain-profile"
-      style="background:#151515;color:white;padding:24px;border:1px solid #c9a227;border-radius:18px;margin:20px auto;">
+    <div style="
+      background:linear-gradient(145deg,#171717,#080808);
+      color:#fff;
+      padding:25px;
+      border:1px solid #c9a227;
+      border-radius:22px;
+      max-width:480px;
+      margin:22px auto;
+      box-shadow:0 8px 28px rgba(0,0,0,.35);
+    ">
 
-      <h3 style="color:#d6b44c;text-align:center;">
-        CAPTAIN STORE
-      </h3>
+      <div style="text-align:center;">
+        <div style="font-size:12px;letter-spacing:4px;color:#c9a227;">
+          PREMIUM CUSTOMER
+        </div>
 
-      <p style="text-align:center;">WELCOME BACK!</p>
-      <p style="text-align:center;">${user.email}</p>
+        <h2 style="color:#e3c46a;margin:10px 0;">
+          CAPTAIN STORE
+        </h2>
 
-      <h3>MY PROFILE</h3>
+        <div style="
+          width:65px;height:65px;
+          border-radius:50%;
+          background:#332b18;
+          border:1px solid #c9a227;
+          display:flex;align-items:center;
+          justify-content:center;
+          margin:15px auto;
+          font-size:28px;
+        ">👤</div>
 
-      <input id="profileName" placeholder="Full Name">
-      <input id="profileMobile" placeholder="Mobile Number">
-      <textarea id="profileAddress" placeholder="Full Delivery Address"></textarea>
-      <input id="profilePincode" placeholder="6 Digit Pincode">
+        <h3 style="margin:5px 0;color:#fff;">
+          WELCOME BACK!
+        </h3>
 
-      <p id="profileMessage"></p>
+        <p style="color:#c9a227;margin:5px 0;">
+          ${user.email || ""}
+        </p>
 
-      <button class="btn" onclick="saveCustomerProfile()">
-        SAVE MY PROFILE
+        <span style="
+          display:inline-block;
+          background:#183b27;
+          color:#65df91;
+          padding:6px 14px;
+          border-radius:20px;
+          font-size:12px;
+        ">● ACTIVE MEMBER</span>
+      </div>
+
+      <hr style="border:0;border-top:1px solid #55451f;margin:22px 0;">
+
+      <h3 style="color:#e3c46a;">MY PROFILE</h3>
+
+      <label style="color:#c9a227;">FULL NAME</label>
+      <input id="profileName" placeholder="Enter your name"
+        style="width:100%;box-sizing:border-box;padding:13px;margin:7px 0 15px;border:1px solid #66552c;border-radius:10px;background:#242424;color:white;">
+
+      <label style="color:#c9a227;">MOBILE NUMBER</label>
+      <input id="profileMobile" type="tel" placeholder="Enter mobile number"
+        style="width:100%;box-sizing:border-box;padding:13px;margin:7px 0 15px;border:1px solid #66552c;border-radius:10px;background:#242424;color:white;">
+
+      <label style="color:#c9a227;">DELIVERY ADDRESS</label>
+      <textarea id="profileAddress" placeholder="Enter full address"
+        style="width:100%;box-sizing:border-box;padding:13px;margin:7px 0 15px;border:1px solid #66552c;border-radius:10px;background:#242424;color:white;min-height:85px;"></textarea>
+
+      <label style="color:#c9a227;">PINCODE</label>
+      <input id="profilePincode" type="text" maxlength="6" placeholder="6 digit pincode"
+        style="width:100%;box-sizing:border-box;padding:13px;margin:7px 0 15px;border:1px solid #66552c;border-radius:10px;background:#242424;color:white;">
+
+      <p id="profileMessage" style="color:#e3c46a;"></p>
+
+      <button class="btn" style="width:100%;margin:8px 0;"
+        onclick="saveCustomerProfile()">
+        💾 SAVE MY PROFILE
       </button>
 
-      <button class="btn" onclick="customerLogout()">
+      <button class="btn" style="width:100%;margin:8px 0;background:#333;color:white;border:1px solid #c9a227;"
+        onclick="customerLogout()">
         LOG OUT
       </button>
     </div>
   `;
 
-  document.getElementById("profileName").value =
-    profile?.full_name || user.user_metadata.full_name || "";
-
-  document.getElementById("profileMobile").value =
-    profile?.phone || "";
-
-  document.getElementById("profileAddress").value =
-    profile?.address || "";
-
-  document.getElementById("profilePincode").value =
-    profile?.pincode || "";
+  document.getElementById("profileName").value = savedName;
+  document.getElementById("profileMobile").value = profile?.phone || "";
+  document.getElementById("profileAddress").value = profile?.address || "";
+  document.getElementById("profilePincode").value = profile?.pincode || "";
 
   if (profileError) {
     document.getElementById("profileMessage").textContent =
