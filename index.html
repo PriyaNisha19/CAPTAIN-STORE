@@ -240,7 +240,7 @@ footer {
       <h3>Welcome to CAPTAIN STORE</h3>
       <p>Login or create your customer account.</p>
 
-      <input type="text" id="customerName" placeholder="Your Name">
+      <input type="text" id="accountName" placeholder="Your Name">
       <input type="email" id="customerEmail" placeholder="Email Address">
       <input type="password" id="customerPassword" placeholder="Password">
 
@@ -555,7 +555,7 @@ const captainSupabase = window.supabase.createClient(
   CAPTAIN_SUPABASE_KEY
 );
   async function customerSignup() {
-  const name = document.getElementById("customerName").value;
+  const name = document.getElementById("accountName").value;
   const email = document.getElementById("customerEmail").value;
   const password = document.getElementById("customerPassword").value;
   const msg = document.getElementById("accountMessage");
