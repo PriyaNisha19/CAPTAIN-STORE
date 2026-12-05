@@ -770,14 +770,33 @@ async function loadMyOrders() {
             </span>
 
             <span style="background:#332b18;color:#e3c46a;padding:6px 10px;border-radius:20px;font-size:11px;">
-              ORDER: ${o.status || "Pending"}
-            </span>
-          </div>
-        </div>
-      `).join("")}
-    </div>
-  `;
-}
+              ORDER: 
+<div style="margin-top:18px;padding:14px;background:#171717;border-radius:12px;border:1px solid #55451f;">
+  <h4 style="color:#e3c46a;margin:0 0 15px;">📍 ORDER TRACKING</h4>
+
+  ${(() => {
+    const steps = ["pending", "confirmed", "packed", "shipped", "delivered"];
+    const current = steps.indexOf(String(o.status || "pending").toLowerCase());
+    return steps.map((step, index) => `
+      <div style="display:flex;align-items:center;gap:12px;margin:12px 0;">
+        <span style="
+          width:25px;height:25px;flex-shrink:0;
+          border-radius:50%;
+          display:flex;align-items:center;justify-content:center;
+          background:${index <= current ? "#c9a227" : "#383838"};
+          color:${index <= current ? "#111" : "#aaa"};
+          font-size:12px;font-weight:bold;
+        ">${index <= current ? "✓" : index + 1}</span>
+        <span style="
+          color:${index <= current ? "#e3c46a" : "#888"};
+          font-size:13px;text-transform:capitalize;
+          font-weight:${index === current ? "bold" : "normal"};
+        ">${step}</span>
+        ${index === current ? '<span style="color:#72e5a0;font-size:10px;">CURRENT STATUS</span>' : ""}
+      </div>
+    `).join("");
+  })()}
+</div>
 
 async function customerLogout() {
   const { error } = await captainSupabase.auth.signOut();
