@@ -243,7 +243,6 @@ footer {
       <input type="text" id="accountName" placeholder="Your Name">
       <input type="email" id="customerEmail" placeholder="Email Address">
       <input type="password" id="customerPassword" placeholder="Password">
-
       <button onclick="customerSignup()">Create Account</button>
       <button onclick="customerLogin()">Login</button>
       <button class="btn" onclick="loadMyOrders()">
@@ -569,7 +568,7 @@ const captainSupabase = window.supabase.createClient(
   const name = document.getElementById("accountName").value;
   const email = document.getElementById("customerEmail").value;
   const password = document.getElementById("customerPassword").value;
-  const msg = document.getElementById("ordersMessage");
+  const msg = document.getElementById("accountMessage");
 
   if (!name || !email || !password) {
     msg.textContent = "Please fill all details.";
