@@ -762,6 +762,7 @@ async function saveCustomerProfile() {
     ? error.message
     : "Profile saved successfully!";
 }
+
 async function restoreCustomerSession() {
   const { data: { session }, error } =
     await captainSupabase.auth.getSession();
@@ -773,15 +774,62 @@ async function restoreCustomerSession() {
     return;
   }
 
-  if (session) {
-    msg.innerHTML = `
-      <div style="color:#c9a227;font-weight:bold;">
-        WELCOME BACK!
-      </div>
-      <p>${session.user.user_metadata.full_name || "Customer"}</p>
-      <p>${session.user.email}</p>
-      <p style="color:green;">Already Logged In ✓</p>
-    `;
+  if (!session) return;
+
+  const user = session.user;
+
+  const { data: profile, error: profileError } =
+    await captainSupabase
+      .from("profiles")
+      .select("full_name, phone, address, pincode")
+      .eq("id", user.id)
+      .maybeSingle();
+
+  msg.innerHTML = `
+    <div class="captain-profile"
+      style="background:#151515;color:white;padding:24px;border:1px solid #c9a227;border-radius:18px;margin:20px auto;">
+
+      <h3 style="color:#d6b44c;text-align:center;">
+        CAPTAIN STORE
+      </h3>
+
+      <p style="text-align:center;">WELCOME BACK!</p>
+      <p style="text-align:center;">${user.email}</p>
+
+      <h3>MY PROFILE</h3>
+
+      <input id="profileName" placeholder="Full Name">
+      <input id="profileMobile" placeholder="Mobile Number">
+      <textarea id="profileAddress" placeholder="Full Delivery Address"></textarea>
+      <input id="profilePincode" placeholder="6 Digit Pincode">
+
+      <p id="profileMessage"></p>
+
+      <button class="btn" onclick="saveCustomerProfile()">
+        SAVE MY PROFILE
+      </button>
+
+      <button class="btn" onclick="customerLogout()">
+        LOG OUT
+      </button>
+    </div>
+  `;
+
+  document.getElementById("profileName").value =
+    profile?.full_name || user.user_metadata.full_name || "";
+
+  document.getElementById("profileMobile").value =
+    profile?.phone || "";
+
+  document.getElementById("profileAddress").value =
+    profile?.address || "";
+
+  document.getElementById("profilePincode").value =
+    profile?.pincode || "";
+
+  if (profileError) {
+    document.getElementById("profileMessage").textContent =
+      profileError.message;
   }
 }
 
