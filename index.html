@@ -821,22 +821,35 @@ async function restoreCustomerSession() {
           font-size:28px;
         ">👤</div>
 
-        <h3 style="margin:5px 0;color:#fff;">
-          WELCOME BACK!
-        </h3>
+        
+<div style="
+  background:linear-gradient(135deg,#302713,#171717,#302713);
+  border:1px solid #9e7b32;
+  border-radius:16px;
+  padding:18px 12px;
+  margin-top:12px;
+">
+  <div style="color:#e7c66b;font-size:11px;letter-spacing:3px;font-weight:bold;">
+    GOOD TO SEE YOU AGAIN
+  </div>
 
-        <p style="color:#c9a227;margin:5px 0;">
-          ${user.email || ""}
-        </p>
+  <h2 style="color:#fff;font-size:25px;margin:9px 0;letter-spacing:1px;">
+    WELCOME BACK!
+  </h2>
 
-        <span style="
-          display:inline-block;
-          background:#183b27;
-          color:#65df91;
-          padding:6px 14px;
-          border-radius:20px;
-          font-size:12px;
-        ">● ACTIVE MEMBER</span>
+  <div style="color:#e1c16a;font-size:15px;font-weight:bold;">
+    ${savedName || "Captain Member"}
+  </div>
+
+  <div style="color:#c4c4c4;font-size:12px;margin-top:6px;overflow-wrap:anywhere;">
+    ${user.email || ""}
+  </div>
+
+  <div style="display:inline-block;margin-top:13px;background:#183b27;color:#72e5a0;padding:7px 15px;border-radius:30px;font-size:11px;font-weight:bold;letter-spacing:1px;">
+    ✓ VERIFIED SESSION
+  </div>
+</div>
+
       </div>
 
       <hr style="border:0;border-top:1px solid #55451f;margin:22px 0;">
