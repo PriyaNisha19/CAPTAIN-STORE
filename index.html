@@ -555,7 +555,14 @@ const CAPTAIN_SUPABASE_KEY = "sb_publishable_ljDlmNkxh2uXcmNZIhvt3A_jxgB9X12";
 
 const captainSupabase = window.supabase.createClient(
   CAPTAIN_SUPABASE_URL,
-  CAPTAIN_SUPABASE_KEY
+  CAPTAIN_SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
 );
   async function customerSignup() {
   const name = document.getElementById("accountName").value;
