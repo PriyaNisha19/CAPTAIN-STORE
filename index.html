@@ -762,7 +762,30 @@ async function saveCustomerProfile() {
     ? error.message
     : "Profile saved successfully!";
 }
+async function restoreCustomerSession() {
+  const { data: { session }, error } =
+    await captainSupabase.auth.getSession();
 
+  const msg = document.getElementById("accountMessage");
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  if (session) {
+    msg.innerHTML = `
+      <div style="color:#c9a227;font-weight:bold;">
+        WELCOME BACK!
+      </div>
+      <p>${session.user.user_metadata.full_name || "Customer"}</p>
+      <p>${session.user.email}</p>
+      <p style="color:green;">Already Logged In ✓</p>
+    `;
+  }
+}
+
+restoreCustomerSession();
 </script>
 </body>
 </html>
