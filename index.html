@@ -591,19 +591,64 @@ async function customerLogin() {
 
   const user = data.user;
 
-  msg.innerHTML = `
-    <h3>Welcome to CAPTAIN STORE!</h3>
-    <p>Name: ${user.user_metadata.full_name || "Customer"}</p>
-    <p>Email: ${user.email}</p>
-    <button onclick="customerLogout()">Logout</button>
-  `;
-}
+  
+msg.innerHTML = `
+  <h3>Welcome to CAPTAIN STORE!</h3>
+  <p>Name: ${user.user_metadata.full_name || "Customer"}</p>
+  <p>Email: ${user.email}</p>
+
+  <h3>My Profile</h3>
+  <input type="text" id="profileName" placeholder="Full Name"
+    value="${user.user_metadata.full_name || ""}">
+  <input type="tel" id="profileMobile" placeholder="Mobile Number">
+  <textarea id="profileAddress" placeholder="Delivery Address"></textarea>
+  <input type="text" id="profilePincode" placeholder="Pincode">
+
+  <button onclick="saveCustomerProfile()">Save Profile</button>
+  <p id="profileMessage"></p>
+  <button onclick="customerLogout()">Logout</button>
+`;
+
 
 async function customerLogout() {
   const { error } = await captainSupabase.auth.signOut();
 
   document.getElementById("accountMessage").textContent =
     error ? error.message : "Logged out successfully!";
+}
+
+async function saveCustomerProfile() {
+  const { data: { user } } = await captainSupabase.auth.getUser();
+
+  if (!user) {
+    alert("Please login first!");
+    return;
+  }
+
+  const fullName = document.getElementById("profileName").value.trim();
+  const mobile = document.getElementById("profileMobile").value.trim();
+  const address = document.getElementById("profileAddress").value.trim();
+  const pincode = document.getElementById("profilePincode").value.trim();
+  const msg = document.getElementById("profileMessage");
+
+  if (!fullName || !mobile || !address || !pincode) {
+    msg.textContent = "Please fill all profile details.";
+    return;
+  }
+
+  const { error } = await captainSupabase
+    .from("profiles")
+    .upsert({
+      id: user.id,
+      full_name: fullName,
+      phone: mobile,
+      address: address,
+      pincode: pincode
+    });
+
+  msg.textContent = error
+    ? error.message
+    : "Profile saved successfully!";
 }
 
 </script>
