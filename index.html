@@ -249,6 +249,7 @@ footer {
       <button class="btn" onclick="loadMyOrders()">
         📦 MY ORDERS
       </button>
+      <div id="ordersMessage"></div>
       <p id="accountMessage"></p>
     </div>
   </div>
@@ -568,7 +569,7 @@ const captainSupabase = window.supabase.createClient(
   const name = document.getElementById("accountName").value;
   const email = document.getElementById("customerEmail").value;
   const password = document.getElementById("customerPassword").value;
-  const msg = document.getElementById("accountMessage");
+  const msg = document.getElementById("ordersMessage");
 
   if (!name || !email || !password) {
     msg.textContent = "Please fill all details.";
