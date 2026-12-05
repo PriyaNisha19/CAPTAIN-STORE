@@ -770,7 +770,9 @@ async function loadMyOrders() {
             </span>
 
             <span style="background:#332b18;color:#e3c46a;padding:6px 10px;border-radius:20px;font-size:11px;">
-              ORDER: 
+              ORDER: ${o.status || "Pending"}
+              </span>
+              </div>
 <div style="margin-top:18px;padding:14px;background:#171717;border-radius:12px;border:1px solid #55451f;">
   <h4 style="color:#e3c46a;margin:0 0 15px;">📍 ORDER TRACKING</h4>
 
@@ -793,10 +795,11 @@ async function loadMyOrders() {
           font-weight:${index === current ? "bold" : "normal"};
         ">${step}</span>
         ${index === current ? '<span style="color:#72e5a0;font-size:10px;">CURRENT STATUS</span>' : ""}
-      </div>
-    `).join("");
-  })()}
-</div>
+        </div>
+      `).join("");
+    </div>
+  `;
+}
 
 async function customerLogout() {
   const { error } = await captainSupabase.auth.signOut();
