@@ -246,7 +246,9 @@ footer {
 
       <button onclick="customerSignup()">Create Account</button>
       <button onclick="customerLogin()">Login</button>
-
+      <button class="btn" onclick="loadMyOrders()">
+        📦 MY ORDERS
+      </button>
       <p id="accountMessage"></p>
     </div>
   </div>
@@ -687,7 +689,32 @@ msg.innerHTML = `
 `;
 }
 
+async function loadMyOrders() {
+  const msg = document.getElementById("accountMessage");
+  const { data: { user } } = await captainSupabase.auth.getUser();
 
+  if (!user) {
+    msg.textContent = "Please login to view your orders.";
+    return;
+  }
+
+  const { data, error } = await captainSupabase
+    .from("orders")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    msg.textContent = "Orders error: " + error.message;
+    return;
+  }
+
+  msg.textContent = data.length
+    ? "Your Orders: " + data.map(o =>
+        `${o.order_number} | ₹${o.total} | ${o.status} | ${o.payment_status}`
+      ).join(" || ")
+    : "No orders found.";
+}
 async function customerLogout() {
   const { error } = await captainSupabase.auth.signOut();
 
