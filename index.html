@@ -575,17 +575,37 @@ const captainSupabase = window.supabase.createClient(
 }
 
 async function customerLogin() {
-  const email = document.getElementById("customerEmail").value;
+  const email = document.getElementById("customerEmail").value.trim();
   const password = document.getElementById("customerPassword").value;
   const msg = document.getElementById("accountMessage");
 
-  const { error } = await captainSupabase.auth.signInWithPassword({
+  const { data, error } = await captainSupabase.auth.signInWithPassword({
     email,
     password
   });
 
-  msg.textContent = error ? error.message : "Login successful!";
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  const user = data.user;
+
+  msg.innerHTML = `
+    <h3>Welcome to CAPTAIN STORE!</h3>
+    <p>Name: ${user.user_metadata.full_name || "Customer"}</p>
+    <p>Email: ${user.email}</p>
+    <button onclick="customerLogout()">Logout</button>
+  `;
 }
+
+async function customerLogout() {
+  const { error } = await captainSupabase.auth.signOut();
+
+  document.getElementById("accountMessage").textContent =
+    error ? error.message : "Logged out successfully!";
+}
+
 </script>
 </body>
 </html>
