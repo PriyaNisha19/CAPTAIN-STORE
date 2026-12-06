@@ -993,60 +993,36 @@ if (!localDeliveryPincodes.includes(pincode) && paymentMethod !== "Online") {
 }
 
 
-async function showOrderSummary(){
-  // Load saved profile details
-  const { data: { user } } = await captainSupabase.auth.getUser();
-
-  if(user){
-    const { data: profile, error } = await captainSupabase
-      .from("profiles")
-      .select("full_name, phone, address, pincode")
-      .eq("id", user.id)
-      .single();
-
-    if(error || !profile){
-      alert("Please save your profile details first!");
-      return;
-    }
-
-    document.getElementById("customerName").value = profile.full_name || "";
-    document.getElementById("customerMobile").value = profile.phone || "";
-    document.getElementById("customerAddress").value = profile.address || "";
-    document.getElementById("customerPincode").value = profile.pincode || "";
-
-    checkoutDetails = {
-      name: profile.full_name,
-      mobile: profile.phone,
-      address: profile.address,
-      pincode: profile.pincode
-    };
-  }
-
-  if(!checkoutDetails.name || !checkoutDetails.mobile || !checkoutDetails.address){
+async function showOrderSummary() {
+  if (!checkoutDetails.name || !checkoutDetails.mobile || !checkoutDetails.address) {
     alert("Please save your delivery details first!");
     return;
   }
 
-  const total = cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.qty, 0
+  );
 
   const summary = [
     "ORDER SUMMARY",
     "",
-    "Customer: "+checkoutDetails.name,
-    "Mobile: "+checkoutDetails.mobile,
-    "Address: "+checkoutDetails.address,
-    "Pincode: "+(checkoutDetails.pincode || "Not provided"),
+    "Customer: " + checkoutDetails.name,
+    "Mobile: " + checkoutDetails.mobile,
+    "Address: " + checkoutDetails.address,
+    "Pincode: " + checkoutDetails.pincode,
     "",
     ...cart.map(item =>
-      item.name+" ("+item.size+") x "+item.qty+" = ₹"+(item.price*item.qty)
+      item.name + " (" + item.size + ") x " +
+      item.qty + " = ₹" + (item.price * item.qty)
     ),
     "",
-    "Total Amount: ₹"+total
+    "Total Amount: ₹" + total
   ].join("\n");
 
   const box = document.getElementById("orderSummary");
   box.textContent = summary;
   box.style.display = "block";
+
   document.getElementById("whatsappOrderBtn").style.display = "inline-block";
 }
 
