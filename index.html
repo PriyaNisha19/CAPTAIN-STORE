@@ -501,8 +501,43 @@ function sendOrderToWhatsApp(){
 
   window.location.href = "https://wa.me/918754113281?text="+encodeURIComponent(message);
 }
-function showOrderSummary(){
+
+async function showOrderSummary(){
+  // Load saved profile details
+  const { data: { user } } = await captainSupabase.auth.getUser();
+
+  if(user){
+    const { data: profile, error } = await captainSupabase
+      .from("profiles")
+      .select("full_name, phone, address, pincode")
+      .eq("id", user.id)
+      .single();
+
+    if(error || !profile){
+      alert("Please save your profile details first!");
+      return;
+    }
+
+    document.getElementById("customerName").value = profile.full_name || "";
+    document.getElementById("customerMobile").value = profile.phone || "";
+    document.getElementById("customerAddress").value = profile.address || "";
+    document.getElementById("customerPincode").value = profile.pincode || "";
+
+    checkoutDetails = {
+      name: profile.full_name,
+      mobile: profile.phone,
+      address: profile.address,
+      pincode: profile.pincode
+    };
+  }
+
+  if(!checkoutDetails.name || !checkoutDetails.mobile || !checkoutDetails.address){
+    alert("Please save your delivery details first!");
+    return;
+  }
+
   const total = cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+
   const summary = [
     "ORDER SUMMARY",
     "",
@@ -521,8 +556,9 @@ function showOrderSummary(){
   const box = document.getElementById("orderSummary");
   box.textContent = summary;
   box.style.display = "block";
-    document.getElementById("whatsappOrderBtn").style.display = "inline-block";
+  document.getElementById("whatsappOrderBtn").style.display = "inline-block";
 }
+
 function orderProduct(name){
   const msg = `Hello ANNAA MASALA, I would like to order/enquire about: ${name}. Please share the price and availability.`;
   window.open("https://wa.me/918754113281?text="+encodeURIComponent(msg),"_blank");
