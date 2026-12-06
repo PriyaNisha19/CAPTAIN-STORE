@@ -439,11 +439,39 @@ function removeCartItem(index){
   renderCart();
 }
 
-function openCart(){
+
+async function openCart(){
   document.getElementById("products").style.display="none";
   document.getElementById("cartSection").style.display="block";
+
   renderCart();
+
+  // Automatically load saved profile details
+  const { data: { user } } = await captainSupabase.auth.getUser();
+
+  if(user){
+    const { data: profile } = await captainSupabase
+      .from("profiles")
+      .select("full_name, phone, address, pincode")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if(profile){
+      document.getElementById("customerName").value = profile.full_name || "";
+      document.getElementById("customerMobile").value = profile.phone || "";
+      document.getElementById("customerAddress").value = profile.address || "";
+      document.getElementById("customerPincode").value = profile.pincode || "";
+
+      checkoutDetails = {
+        name: profile.full_name || "",
+        mobile: profile.phone || "",
+        address: profile.address || "",
+        pincode: profile.pincode || ""
+      };
+    }
+  }
 }
+
 
 function closeCart(){
   document.getElementById("cartSection").style.display="none";
