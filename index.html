@@ -1438,46 +1438,13 @@ async function customerLogout() {
 
 
 async function saveCheckoutDetails(){
-  const { data: { user } } = await captainSupabase.auth.getUser();
-
-  // Get saved customer profile
-  if(user){
-    const { data: profile, error } = await captainSupabase
-      .from("profiles")
-      .select("full_name, phone, address, pincode")
-      .eq("id", user.id)
-      .single();
-
-    if(profile){
-      document.getElementById("customerName").value =
-        profile.full_name || "";
-
-      document.getElementById("customerMobile").value =
-        profile.phone || "";
-
-      document.getElementById("customerAddress").value =
-        profile.address || "";
-
-      document.getElementById("customerPincode").value =
-        profile.pincode || "";
-      updateDeliveryOptions();
-    } else if(error){
-      alert("Could not load saved profile: " + error.message);
-      return;
-    }
-  }
-
   const name = document.getElementById("customerName").value.trim();
   const mobile = document.getElementById("customerMobile").value.trim();
   const address = document.getElementById("customerAddress").value.trim();
   const pincode = document.getElementById("customerPincode").value.trim();
-  if (!/^\d{6}$/.test(pincode)) {
-  alert("Please enter a valid 6-digit pincode.");
-  return;
-}
 
   if(!name || !mobile || !address){
-    alert("Please complete your profile details first.");
+    alert("Please complete your delivery details.");
     return;
   }
 
@@ -1486,8 +1453,16 @@ async function saveCheckoutDetails(){
     return;
   }
 
+  if(!/^\d{6}$/.test(pincode)){
+    alert("Please enter a valid 6-digit pincode.");
+    return;
+  }
+
   checkoutDetails = {name,mobile,address,pincode};
-  alert("Saved profile details loaded successfully!");
+
+  updateDeliveryOptions();
+
+  alert("Delivery details saved successfully!");
 }
 
 
