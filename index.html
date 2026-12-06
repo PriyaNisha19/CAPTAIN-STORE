@@ -438,28 +438,53 @@ function addToCart(index){
   alert("Added to cart!");
 }
 
+
 function renderCart(){
   const items = document.getElementById("cartItems");
 
   if(cart.length===0){
-    items.innerHTML = "<p>Your cart is empty.</p>";
+    items.innerHTML = `
+      <div style="text-align:center;padding:35px 15px;background:#202020;border:1px solid #9f813d;border-radius:15px;color:#ddd;">
+        <div style="font-size:42px;">🛒</div>
+        <h3 style="color:#e5c46c;">Your Cart is Empty</h3>
+        <p style="color:#aaa;font-size:13px;">Add your favourite products to continue shopping.</p>
+      </div>`;
   } else {
     items.innerHTML = cart.map((item,i)=>`
-      <div style="padding:12px;border-bottom:1px solid #ddd">
-        <b>${item.name}</b><br>
-        ${item.size} — ₹${item.price}<br>
-        <button onclick="changeCartQty(${i},-1)">−</button>
-        ${item.qty}
-        <button onclick="changeCartQty(${i},1)">+</button>
-        <button onclick="removeCartItem(${i})">Remove</button>
-        <br>Subtotal: ₹${item.price*item.qty}
+      <div style="padding:16px;margin-bottom:12px;background:linear-gradient(145deg,#252525,#171717);border:1px solid #66552e;border-radius:14px;color:white;box-shadow:0 4px 12px #0003;">
+
+        <div style="color:#f0d27a;font-size:16px;font-weight:bold;">
+          ${item.name}
+        </div>
+
+        <div style="color:#bbb;font-size:13px;margin:7px 0;">
+          ${item.size} · ₹${item.price}
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;margin:12px 0;">
+          <button onclick="changeCartQty(${i},-1)" style="width:34px;height:34px;background:#b89542;color:#171717;border:0;border-radius:8px;font-size:19px;font-weight:bold;">−</button>
+
+          <b style="color:white;font-size:16px;">${item.qty}</b>
+
+          <button onclick="changeCartQty(${i},1)" style="width:34px;height:34px;background:#b89542;color:#171717;border:0;border-radius:8px;font-size:19px;font-weight:bold;">+</button>
+
+          <button onclick="removeCartItem(${i})" style="margin-left:auto;background:#592626;color:#ffaaaa;border:1px solid #a34b4b;padding:8px 12px;border-radius:8px;">Remove</button>
+        </div>
+
+        <div style="border-top:1px solid #514326;padding-top:10px;text-align:right;color:#e5c46c;font-weight:bold;">
+          Subtotal: ₹${item.price*item.qty}
+        </div>
       </div>
     `).join("");
   }
 
   const total = cart.reduce((sum,item)=>sum+item.price*item.qty,0);
-  document.getElementById("cartTotal").textContent = "Total: ₹"+total;
+
+  const totalBox = document.getElementById("cartTotal");
+  totalBox.textContent = "TOTAL AMOUNT: ₹"+total;
+  totalBox.style.cssText = "margin-top:15px;padding:17px;background:#252525;border:1px solid #c5a34e;border-radius:12px;color:#f0d27a;font-size:19px;font-weight:bold;text-align:right;";
 }
+
 
 function changeCartQty(index,change){
   cart[index].qty += change;
