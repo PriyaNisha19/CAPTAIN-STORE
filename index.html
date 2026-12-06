@@ -574,8 +574,9 @@ function saveCheckoutDetails(){
   alert("Delivery details saved successfully!");
 }
 
-function sendOrderToWhatsApp(){
-  if(cart.length===0){
+
+async function sendOrderToWhatsApp(){
+  if(cart.length === 0){
     alert("Your cart is empty!");
     return;
   }
@@ -585,25 +586,82 @@ function sendOrderToWhatsApp(){
     return;
   }
 
-  const total = cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+  const { data: { user }, error: authError } =
+    await captainSupabase.auth.getUser();
+
+  if(authError || !user){
+    alert("Please login before placing your order!");
+    return;
+  }
+
+  const btn = document.getElementById("whatsappOrderBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving Your Order...";
+
+  const subtotal = cart.reduce(
+    (sum, item) => sum + item.price * item.qty, 0
+  );
+
+  const orderNumber = "CS-" + Date.now();
+
+  const address = checkoutDetails.address +
+    (checkoutDetails.pincode
+      ? ", Pincode: " + checkoutDetails.pincode
+      : "");
+
+  const orderData = {
+    user_id: user.id,
+    order_number: orderNumber,
+    items: cart.map(item => ({
+      name: item.name,
+      size: item.size,
+      price: item.price,
+      quantity: item.qty
+    })),
+    subtotal: subtotal,
+    delivery_charge: 0,
+    gst: 0,
+    total: subtotal,
+    delivery_address: address,
+    customer_name: checkoutDetails.name,
+    mobile: checkoutDetails.mobile,
+    status: "Pending",
+    payment_status: "Pending"
+  };
+
+  const { error } = await captainSupabase
+    .from("orders")
+    .insert([orderData]);
+
+  if(error){
+    console.error("Order save error:", error);
+    alert("Order could not be saved: " + error.message);
+    btn.disabled = false;
+    btn.textContent = "Send Order to WhatsApp";
+    return;
+  }
 
   const message = [
     "NEW ORDER - CAPTAIN STORE",
     "",
-    "Customer: "+checkoutDetails.name,
-    "Mobile: "+checkoutDetails.mobile,
-    "Address: "+checkoutDetails.address,
-    "Pincode: "+(checkoutDetails.pincode || "Not provided"),
+    "Order Number: " + orderNumber,
+    "Customer: " + checkoutDetails.name,
+    "Mobile: " + checkoutDetails.mobile,
+    "Address: " + address,
     "",
     ...cart.map(item =>
-      item.name+" ("+item.size+") x "+item.qty+" = Rs."+item.price*item.qty
+      item.name + " (" + item.size + ") x " +
+      item.qty + " = Rs." + item.price * item.qty
     ),
     "",
-    "Total: Rs."+total
+    "Total: Rs." + subtotal
   ].join("\n");
 
-  window.location.href = "https://wa.me/918754113281?text="+encodeURIComponent(message);
+  window.location.href =
+    "https://wa.me/918754113281?text=" +
+    encodeURIComponent(message);
 }
+
 
 async function showOrderSummary(){
   // Load saved profile details
