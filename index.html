@@ -797,7 +797,11 @@ async function customerLogin() {
   }
 
   const user = data.user;
-
+if (!user.email_confirmed_at) {
+  await captainSupabase.auth.signOut();
+  msg.textContent = "Please verify your email before logging in.";
+  return;
+}
   
 
 msg.innerHTML = `
