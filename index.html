@@ -1195,7 +1195,7 @@ async function customerLogin() {
   `;
 }
 
-
+let captainOrdersChannel = null;
 async function loadMyOrders() {
   const msg = document.getElementById("accountMessage");
   const { data: { user } } = await captainSupabase.auth.getUser();
@@ -1204,7 +1204,23 @@ async function loadMyOrders() {
     msg.textContent = "Please login to view your orders.";
     return;
   }
-
+if (!captainOrdersChannel) {
+  captainOrdersChannel = captainSupabase
+    .channel("captain-orders-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: "orders",
+        filter: `user_id=eq.${user.id}`
+      },
+      () => {
+        loadMyOrders();
+      }
+    )
+    .subscribe();
+}
   msg.innerHTML = `
     <div style="text-align:center;color:#e3c46a;padding:20px;">
       <div style="font-size:25px;">⌛</div>
