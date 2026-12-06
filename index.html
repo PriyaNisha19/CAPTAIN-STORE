@@ -846,7 +846,8 @@ async function loadMyOrders() {
   }
 
   msg.innerHTML = `
-    <div style="text-align:center;color:#c9a227;padding:15px;">
+    <div style="text-align:center;color:#e3c46a;padding:20px;">
+      <div style="font-size:25px;">⌛</div>
       Loading your orders...
     </div>
   `;
@@ -864,8 +865,8 @@ async function loadMyOrders() {
 
   if (!data || data.length === 0) {
     msg.innerHTML = `
-      <div style="background:#151515;color:white;padding:25px;border:1px solid #c9a227;border-radius:18px;text-align:center;">
-        <div style="font-size:35px;">📦</div>
+      <div style="background:#151515;color:white;padding:28px;border:1px solid #c9a227;border-radius:18px;text-align:center;">
+        <div style="font-size:45px;">📦</div>
         <h3 style="color:#e3c46a;">MY ORDERS</h3>
         <p>No orders yet!</p>
         <p style="color:#aaa;font-size:13px;">Your orders will appear here after checkout.</p>
@@ -874,74 +875,105 @@ async function loadMyOrders() {
     return;
   }
 
+  const steps = ["pending", "confirmed", "packed", "shipped", "delivered"];
+
   msg.innerHTML = `
-    <div style="background:#111;color:white;padding:18px;border:1px solid #c9a227;border-radius:18px;">
-      <h2 style="text-align:center;color:#e3c46a;">📦 MY ORDERS</h2>
-      <p style="text-align:center;color:#aaa;font-size:13px;">
-        YOUR ORDER HISTORY
-      </p>
+    <div style="background:linear-gradient(145deg,#171717,#080808);color:white;padding:18px;border:1px solid #b89542;border-radius:20px;box-shadow:0 8px 25px #0005;">
 
-      ${data.map(o => `
-        <div style="background:#202020;border:1px solid #55451f;border-radius:14px;padding:16px;margin:15px 0;">
-
-          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <strong style="color:#e3c46a;">
-              ${o.order_number || "Order"}
-            </strong>
-            <span style="color:#aaa;font-size:12px;">
-              ${o.created_at ? new Date(o.created_at).toLocaleDateString("en-IN") : ""}
-            </span>
-          </div>
-
-          <hr style="border:0;border-top:1px solid #55451f;margin:12px 0;">
-
-          <p style="color:#ddd;font-size:13px;">
-            ${Array.isArray(o.items)
-              ? o.items.map(i => `${i.name || i.product || "Product"} × ${i.quantity || 1}`).join("<br>")
-              : "Order items"}
-          </p>
-
-          <h3 style="color:#e3c46a;">Total: ₹${Number(o.total || 0).toFixed(2)}</h3>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <span style="background:#183b27;color:#75e5a0;padding:6px 10px;border-radius:20px;font-size:11px;">
-              PAYMENT: ${o.payment_status || "Pending"}
-            </span>
-
-            <span style="background:#332b18;color:#e3c46a;padding:6px 10px;border-radius:20px;font-size:11px;">
-              ORDER: ${o.status || "Pending"}
-              </span>
-              </div>
-<div style="margin-top:18px;padding:14px;background:#171717;border-radius:12px;border:1px solid #55451f;">
-  <h4 style="color:#e3c46a;margin:0 0 15px;">📍 ORDER TRACKING</h4>
-
-  ${(() => {
-    const steps = ["pending", "confirmed", "packed", "shipped", "delivered"];
-    const current = steps.indexOf(String(o.status || "pending").toLowerCase());
-    return steps.map((step, index) => `
-      <div style="display:flex;align-items:center;gap:12px;margin:12px 0;">
-        <span style="
-          width:25px;height:25px;flex-shrink:0;
-          border-radius:50%;
-          display:flex;align-items:center;justify-content:center;
-          background:${index <= current ? "#c9a227" : "#383838"};
-          color:${index <= current ? "#111" : "#aaa"};
-          font-size:12px;font-weight:bold;
-        ">${index <= current ? "✓" : index + 1}</span>
-        <span style="
-          color:${index <= current ? "#e3c46a" : "#888"};
-          font-size:13px;text-transform:capitalize;
-          font-weight:${index === current ? "bold" : "normal"};
-        ">${step}</span>
-        ${index === current ? '<span style="color:#72e5a0;font-size:10px;">CURRENT STATUS</span>' : ""}
-        </div>
-              `).join("");
-      })()}
-        </div>
+      <div style="text-align:center;padding:10px 0 20px;">
+        <div style="font-size:34px;">📦</div>
+        <h2 style="color:#e3c46a;margin:8px 0;">MY ORDERS</h2>
+        <p style="color:#999;font-size:11px;letter-spacing:2px;">YOUR ORDER HISTORY</p>
+        <div style="width:55px;height:3px;background:#c9a227;margin:12px auto;border-radius:5px;"></div>
       </div>
-    `).join("")}
+
+      ${data.map(o => {
+        const status = String(o.status || "pending").toLowerCase();
+        const current = steps.indexOf(status);
+
+        return `
+          <div style="background:linear-gradient(145deg,#262626,#171717);border:1px solid #66552e;border-radius:16px;padding:17px;margin:16px 0;">
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="color:#999;font-size:10px;letter-spacing:1px;">ORDER ID</div>
+                <strong style="color:#f0d27a;font-size:16px;">
+                  ${o.order_number || "Order"}
+                </strong>
+              </div>
+
+              <div style="text-align:right;">
+                <div style="color:#999;font-size:10px;">ORDER DATE</div>
+                <span style="color:#ddd;font-size:12px;">
+                  ${o.created_at ? new Date(o.created_at).toLocaleDateString("en-IN") : ""}
+                </span>
+              </div>
+            </div>
+
+            <div style="height:1px;background:#514326;margin:15px 0;"></div>
+
+            <div style="color:#e3c46a;font-size:13px;font-weight:bold;margin-bottom:10px;">🛍️ ORDER ITEMS</div>
+
+            <div style="color:#ddd;font-size:13px;line-height:2;">
+              ${Array.isArray(o.items)
+                ? o.items.map(i => `${i.name || i.product || "Product"} × ${i.quantity || i.qty || 1}`).join("<br>")
+                : "Order items"}
+            </div>
+
+            <div style="background:#111;padding:13px;border-radius:10px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="color:#aaa;font-size:12px;">TOTAL AMOUNT</span>
+              <strong style="color:#f0d27a;font-size:20px;">₹${Number(o.total || 0).toFixed(2)}</strong>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+              <span style="background:#183b27;color:#75e5a0;padding:7px 11px;border-radius:20px;font-size:10px;">
+                PAYMENT: ${o.payment_status || "Pending"}
+              </span>
+
+              <span style="background:#332b18;color:#e3c46a;padding:7px 11px;border-radius:20px;font-size:10px;">
+                ORDER: ${o.status || "Pending"}
+              </span>
+            </div>
+
+            <div style="margin-top:18px;padding:16px;background:#111;border-radius:13px;border:1px solid #514326;">
+
+              <h4 style="color:#e3c46a;margin:0 0 18px;font-size:14px;">
+                📍 ORDER TRACKING
+              </h4>
+
+              ${steps.map((step,index) => {
+                const completed = current >= 0 && index <= current;
+                const active = index === current;
+
+                return `
+                  <div style="display:flex;align-items:center;gap:13px;min-height:43px;">
+
+                    <div style="width:27px;height:27px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${completed ? "#c9a227" : "#333"};color:${completed ? "#111" : "#999"};font-weight:bold;font-size:12px;">
+                      ${completed ? "✓" : index + 1}
+                    </div>
+
+                    <div style="flex:1;color:${completed ? "#f0d27a" : "#888"};font-size:13px;font-weight:${active ? "bold" : "normal"};text-transform:capitalize;">
+                      ${step}
+                    </div>
+
+                    ${active ? '<span style="color:#72e5a0;font-size:9px;font-weight:bold;">CURRENT</span>' : ""}
+                  </div>
+
+                  ${index !== steps.length - 1 ? `
+                    <div style="height:13px;border-left:2px solid ${index < current ? "#c9a227" : "#383838"};margin-left:12px;"></div>
+                  ` : ""}
+                `;
+              }).join("")}
+
+            </div>
+          </div>
+        `;
+      }).join("")}
+
+    </div>
   `;
 }
+
 
 async function customerLogout() {
   const { error } = await captainSupabase.auth.signOut();
