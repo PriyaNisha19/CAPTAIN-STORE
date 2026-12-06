@@ -323,6 +323,22 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
           <input id="customerPincode" type="text" placeholder="Pincode (Optional)"
           style="width:100%;box-sizing:border-box;padding:14px;background:#303030;color:white;border:1px solid #62532e;border-radius:10px;">
         </div>
+          <div style="margin-top:15px;">
+  <label style="color:#d6b44c;font-weight:bold;">Delivery Method</label>
+  <div id="deliveryMethod" style="color:white;margin-top:8px;">
+    Enter your pincode to check delivery options.
+  </div>
+</div>
+
+<div style="margin-top:15px;">
+  <label style="color:#d6b44c;font-weight:bold;">Payment Method</label>
+  <select id="paymentMethod"
+    style="width:100%;padding:14px;background:#303030;color:white;border:1px solid #62532e;border-radius:10px;margin-top:8px;">
+    <option value="">Select Payment Method</option>
+    <option value="COD">Cash on Delivery</option>
+    <option value="Online">Online Payment</option>
+  </select>
+</div>
 
         <button class="btn" onclick="saveCheckoutDetails()"
         style="width:100%;margin-top:18px;background:#b89542;color:#171717;border:0;border-radius:10px;padding:14px;font-weight:bold;">
@@ -886,7 +902,23 @@ async function sendOrderToWhatsApp(){
     alert("Please login before placing your order!");
     return;
   }
+  const pincode = document.getElementById("customerPincode").value.trim();
+const paymentMethod = document.getElementById("paymentMethod").value;
 
+if (!/^\d{6}$/.test(pincode)) {
+  alert("Please enter a valid 6-digit pincode!");
+  return;
+}
+
+if (!paymentMethod) {
+  alert("Please select a payment method!");
+  return;
+}
+
+if (!localDeliveryPincodes.includes(pincode) && paymentMethod !== "Online") {
+  alert("Outside Chennai, Online Payment only!");
+  return;
+}
   const btn = document.getElementById("whatsappOrderBtn");
   btn.disabled = true;
   btn.textContent = "Saving Your Order...";
@@ -902,25 +934,29 @@ async function sendOrderToWhatsApp(){
       ? ", Pincode: " + checkoutDetails.pincode
       : "");
 
-  const orderData = {
-    user_id: user.id,
-    order_number: orderNumber,
-    items: cart.map(item => ({
-      name: item.name,
-      size: item.size,
-      price: item.price,
-      quantity: item.qty
-    })),
-    subtotal: subtotal,
-    delivery_charge: 0,
-    gst: 0,
-    total: subtotal,
-    delivery_address: address,
-    customer_name: checkoutDetails.name,
-    mobile: checkoutDetails.mobile,
-    status: "Pending",
-    payment_status: "Pending"
-  };
+ const orderData = {
+  user_id: user.id,
+  order_number: orderNumber,
+  items: cart.map(item => ({
+    name: item.name,
+    size: item.size,
+    price: item.price,
+    quantity: item.qty
+  })),
+  subtotal: subtotal,
+  delivery_charge: 0,
+  gst: 0,
+  total: subtotal,
+  delivery_address: address,
+  customer_name: checkoutDetails.name,
+  mobile: checkoutDetails.mobile,
+  status: "Pending",
+  payment_status: "Pending",
+  payment_method: paymentMethod,
+  delivery_method: localDeliveryPincodes.includes(pincode)
+    ? "Local Delivery"
+    : "Courier Delivery"
+};
 
   const { error } = await captainSupabase
     .from("orders")
@@ -941,6 +977,7 @@ async function sendOrderToWhatsApp(){
     "Customer: " + checkoutDetails.name,
     "Mobile: " + checkoutDetails.mobile,
     "Address: " + address,
+    "Payment Method: " + paymentMethod,
     "",
     ...cart.map(item =>
       item.name + " (" + item.size + ") x " +
@@ -1028,7 +1065,60 @@ document.getElementById("year").textContent=new Date().getFullYear();
 render();
     updateCartCount();
   render();
+const localDeliveryPincodes = [
+  "600001","600002","600003","600004","600005",
+  "600006","600007","600008","600009","600010",
+  "600011","600012","600013","600014","600015",
+  "600016","600017","600018","600019","600020",
+  "600021","600023","600024","600025","600026",
+  "600028","600030","600031","600032","600033",
+  "600034","600035","600036","600037","600038",
+  "600039","600040","600041","600042","600043",
+  "600044","600045","600047","600048","600049",
+  "600050","600051","600053","600054","600055",
+  "600056","600058","600059","600060","600061",
+  "600062","600063","600064","600069","600070",
+  "600073","600074","600075","600077","600078",
+  "600081","600082","600083","600084","600085",
+  "600086","600087","600088","600089","600090",
+  "600091","600092","600093","600094","600095",
+  "600096","600099","600100","600101","600102",
+  "600104","600106","600107","600113","600115",
+  "600116","600117","600118","600119","600122",
+  "600125","600126","600128","600129","600131",
+  "600132"
+];
 
+function updateDeliveryOptions() {
+  const pin = document.getElementById("customerPincode").value.trim();
+  const delivery = document.getElementById("deliveryMethod");
+  const payment = document.getElementById("paymentMethod");
+
+  if (!/^\d{6}$/.test(pin)) {
+    delivery.textContent = "Enter a valid 6-digit pincode.";
+    payment.innerHTML = '<option value="">Select Payment Method</option>';
+    return;
+  }
+
+  if (localDeliveryPincodes.includes(pin)) {
+    delivery.textContent = "Chennai Local Delivery";
+
+    payment.innerHTML = `
+      <option value="">Select Payment Method</option>
+      <option value="COD">Cash on Delivery</option>
+      <option value="Online">Online Payment</option>
+    `;
+  } else {
+    delivery.textContent = "Courier Delivery";
+
+    payment.innerHTML = `
+      <option value="Online">Online Payment Only</option>
+    `;
+  }
+}
+
+document.getElementById("customerPincode")
+  .addEventListener("input", updateDeliveryOptions);
 async function updateCaptainWebsite() {
   const btn = document.querySelector(
     'button[onclick="updateCaptainWebsite()"]'
@@ -1419,6 +1509,7 @@ async function saveCheckoutDetails(){
 
       document.getElementById("customerPincode").value =
         profile.pincode || "";
+      updateDeliveryOptions();
     } else if(error){
       alert("Could not load saved profile: " + error.message);
       return;
@@ -1429,6 +1520,10 @@ async function saveCheckoutDetails(){
   const mobile = document.getElementById("customerMobile").value.trim();
   const address = document.getElementById("customerAddress").value.trim();
   const pincode = document.getElementById("customerPincode").value.trim();
+  if (!/^\d{6}$/.test(pincode)) {
+  alert("Please enter a valid 6-digit pincode.");
+  return;
+}
 
   if(!name || !mobile || !address){
     alert("Please complete your profile details first.");
