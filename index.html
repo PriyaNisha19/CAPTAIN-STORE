@@ -370,92 +370,31 @@ function render(){
     const i = products.indexOf(p);
 
     return `
-    <article class="product" style="
-      background:linear-gradient(145deg,#292929,#171717);
-      border:1px solid #a88943;
-      border-radius:16px;
-      overflow:hidden;
-      box-shadow:0 6px 18px #0004;
-      margin-bottom:16px;
-    ">
-
-      <div class="pic" style="
-        height:200px;
-        background:#f7f5ef;
-        padding:12px;
-        box-sizing:border-box;
-      ">
+    <article class="product">
+      <div class="pic" style="height:200px;background:#fff;padding:10px;">
         <img src="${getProductImage(p.name)}"
              alt="${p.name}"
              style="width:100%;height:100%;object-fit:contain;"
              onerror="this.style.display='none'">
       </div>
-
-      <div class="pbody" style="padding:16px;">
-
-        <h3 style="
-          font-size:19px;
-          color:#e5c46c;
-          font-weight:bold;
-          margin:0 0 8px;
-        ">
+      <div class="pbody">
+        <h3 style="font-size:20px;color:#173d2b;font-weight:bold;">
           ${p.name}
         </h3>
-
-        <p style="
-          font-size:13px;
-          color:#c5c5c5;
-          margin:0 0 15px;
-          line-height:1.5;
-        ">${p.desc}</p>
-
-        <label style="color:#e5c46c;font-size:12px;">SELECT SIZE</label>
-
-        <select id="size-${i}" style="
-          width:100%;
-          padding:12px;
-          margin:7px 0 13px;
-          background:#303030;
-          color:white;
-          border:1px solid #8e7338;
-          border-radius:9px;
-        ">
+        <p style="font-size:14px;">${p.desc}</p>
+        <select id="size-${i}">
           ${p.sizes.map((s,j) =>
             `<option value="${j}">${s[0]} — ₹${s[1]}</option>`
           ).join("")}
         </select>
-
-        <label style="color:#e5c46c;font-size:12px;">QUANTITY</label>
-
-        <input id="qty-${i}" type="number" min="1" value="1" style="
-          width:100%;
-          box-sizing:border-box;
-          padding:12px;
-          margin:7px 0 14px;
-          background:#303030;
-          color:white;
-          border:1px solid #8e7338;
-          border-radius:9px;
-        ">
-
-        <button class="btn" onclick="addToCart(${i})" style="
-          width:100%;
-          padding:13px;
-          background:linear-gradient(90deg,#b89542,#e5c46c);
-          color:#171717;
-          border:0;
-          border-radius:9px;
-          font-weight:bold;
-          letter-spacing:1px;
-        ">
-          + ADD TO CART
+        <input id="qty-${i}" type="number" min="1" value="1">
+        <button class="btn" onclick="addToCart(${i})">
+          Add to Cart
         </button>
-
       </div>
     </article>`;
   }).join("") : '<div class="empty">No products found. Try another search.</div>';
 }
-
   function updateCartCount(){
   document.getElementById("cartCount").textContent =
     cart.reduce((sum,item)=>sum+item.qty,0);
