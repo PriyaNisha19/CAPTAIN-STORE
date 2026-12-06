@@ -1068,6 +1068,7 @@ const captainSupabase = window.supabase.createClient(
   msg.textContent = error ? error.message : "Account created! Check your email if confirmation is required.";
 }
 
+
 async function customerLogin() {
   const email = document.getElementById("customerEmail").value.trim();
   const password = document.getElementById("customerPassword").value;
@@ -1084,104 +1085,114 @@ async function customerLogin() {
   }
 
   const user = data.user;
-if (!user.email_confirmed_at) {
-  await captainSupabase.auth.signOut();
-  msg.textContent = "Please verify your email before logging in.";
-  return;
-}
-  
 
-msg.innerHTML = `
-<style>
-.captain-profile {
-  background: #151515;
-  color: white;
-  padding: 24px;
-  border: 1px solid #c9a227;
-  border-radius: 18px;
-  max-width: 480px;
-  margin: 20px auto;
-  box-shadow: 0 8px 25px rgba(0,0,0,.25);
-}
-.captain-profile h3 {
-  color: #d6b44c;
-  text-align: center;
-  letter-spacing: 1px;
-}
-.captain-profile .profile-info {
-  background: #242424;
-  padding: 15px;
-  border-radius: 12px;
-  margin: 15px 0;
-}
-.captain-profile input,
-.captain-profile textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 13px;
-  margin: 7px 0;
-  border: 1px solid #555;
-  border-radius: 9px;
-  background: #222;
-  color: white;
-  font-size: 15px;
-}
-.captain-profile button {
-  width: 100%;
-  padding: 13px;
-  margin-top: 12px;
-  border: none;
-  border-radius: 9px;
-  background: #c9a227;
-  color: #111;
-  font-weight: bold;
-  cursor: pointer;
-}
-.captain-profile .logout-btn {
-  background: #333;
-  color: white;
-}
-</style>
+  if (!user.email_confirmed_at) {
+    await captainSupabase.auth.signOut();
+    msg.textContent = "Please verify your email before logging in.";
+    return;
+  }
 
-<div class="captain-profile">
-  <h3>CAPTAIN STORE</h3>
-  <p style="text-align:center;color:#bbb">
-    YOUR PERSONAL ACCOUNT
-  </p>
+  msg.innerHTML = `
+  <style>
+  .captain-profile {
+    background: #f3e9d5;
+    color: #173d2b;
+    padding: 25px;
+    border: 2px solid #c9a227;
+    border-radius: 18px;
+    max-width: 480px;
+    margin: 20px auto;
+    box-shadow: 0 8px 25px rgba(0,0,0,.15);
+  }
 
-  <div class="profile-info">
-    <p style="color:#d6b44c">WELCOME BACK!</p>
-    <h3>${user.user_metadata.full_name || "Customer"}</h3>
-    <p style="color:#ccc">${user.email}</p>
+  .captain-profile h3 {
+    color: #173d2b;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  .captain-profile .profile-info {
+    background: #173d2b;
+    color: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin: 15px 0;
+    border: 1px solid #c9a227;
+  }
+
+  .captain-profile input,
+  .captain-profile textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    margin: 7px 0;
+    border: 1px solid #c7b98f;
+    border-radius: 9px;
+    background: white;
+    color: #173d2b;
+    font-size: 15px;
+  }
+
+  .captain-profile button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 9px;
+    background: #c9a227;
+    color: #173d2b;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .captain-profile .logout-btn {
+    background: #173d2b;
+    color: white;
+  }
+  </style>
+
+  <div class="captain-profile">
+    <h3 style="color:#173d2b;">CAPTAIN STORE</h3>
+    <p style="text-align:center;color:#98731b;">
+      YOUR PERSONAL ACCOUNT
+    </p>
+
+    <div class="profile-info">
+      <p style="color:#f0d27a;">WELCOME BACK!</p>
+      <h3 style="color:#fff;">
+        ${user.user_metadata.full_name || "Customer"}
+      </h3>
+      <p style="color:#e5e5e5;">${user.email}</p>
+    </div>
+
+    <h3>MY PROFILE</h3>
+
+    <input type="text" id="profileName"
+      placeholder="Full Name"
+      value="${user.user_metadata.full_name || ""}">
+
+    <input type="tel" id="profileMobile"
+      placeholder="Mobile Number">
+
+    <textarea id="profileAddress"
+      placeholder="Full Delivery Address"
+      rows="3"></textarea>
+
+    <input type="text" id="profilePincode"
+      placeholder="6 Digit Pincode">
+
+    <button onclick="saveCustomerProfile()">
+      SAVE MY PROFILE
+    </button>
+
+    <p id="profileMessage"
+      style="text-align:center;color:#98731b;"></p>
+
+    <button class="logout-btn" onclick="customerLogout()">
+      LOG OUT
+    </button>
   </div>
-
-  <h3>MY PROFILE</h3>
-
-  <input type="text" id="profileName"
-    placeholder="Full Name"
-    value="${user.user_metadata.full_name || ""}">
-
-  <input type="tel" id="profileMobile"
-    placeholder="Mobile Number">
-
-  <textarea id="profileAddress"
-    placeholder="Full Delivery Address"
-    rows="3"></textarea>
-
-  <input type="text" id="profilePincode"
-    placeholder="6 Digit Pincode">
-
-  <button onclick="saveCustomerProfile()">
-    SAVE MY PROFILE
-  </button>
-
-  <p id="profileMessage" style="text-align:center;color:#d6b44c"></p>
-
-  <button class="logout-btn" onclick="customerLogout()">
-    LOG OUT
-  </button>
-</div>
-`;
+  `;
 }
 
 
