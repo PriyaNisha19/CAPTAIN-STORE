@@ -811,39 +811,55 @@ async function customerLogout() {
     error ? error.message : "Logged out successfully!";
 }
 
-async function saveCustomerProfile() {
+
+async function saveCheckoutDetails(){
   const { data: { user } } = await captainSupabase.auth.getUser();
 
-  if (!user) {
-    alert("Please login first!");
+  // Get saved customer profile
+  if(user){
+    const { data: profile, error } = await captainSupabase
+      .from("profiles")
+      .select("full_name, phone, address, pincode")
+      .eq("id", user.id)
+      .single();
+
+    if(profile){
+      document.getElementById("customerName").value =
+        profile.full_name || "";
+
+      document.getElementById("customerMobile").value =
+        profile.phone || "";
+
+      document.getElementById("customerAddress").value =
+        profile.address || "";
+
+      document.getElementById("customerPincode").value =
+        profile.pincode || "";
+    } else if(error){
+      alert("Could not load saved profile: " + error.message);
+      return;
+    }
+  }
+
+  const name = document.getElementById("customerName").value.trim();
+  const mobile = document.getElementById("customerMobile").value.trim();
+  const address = document.getElementById("customerAddress").value.trim();
+  const pincode = document.getElementById("customerPincode").value.trim();
+
+  if(!name || !mobile || !address){
+    alert("Please complete your profile details first.");
     return;
   }
 
-  const fullName = document.getElementById("profileName").value.trim();
-  const mobile = document.getElementById("profileMobile").value.trim();
-  const address = document.getElementById("profileAddress").value.trim();
-  const pincode = document.getElementById("profilePincode").value.trim();
-  const msg = document.getElementById("profileMessage");
-
-  if (!fullName || !mobile || !address || !pincode) {
-    msg.textContent = "Please fill all profile details.";
+  if(!/^[6-9]\d{9}$/.test(mobile)){
+    alert("Please enter a valid 10-digit mobile number.");
     return;
   }
 
-  const { error } = await captainSupabase
-    .from("profiles")
-    .upsert({
-      id: user.id,
-      full_name: fullName,
-      phone: mobile,
-      address: address,
-      pincode: pincode
-    });
-
-  msg.textContent = error
-    ? error.message
-    : "Profile saved successfully!";
+  checkoutDetails = {name,mobile,address,pincode};
+  alert("Saved profile details loaded successfully!");
 }
+
 
 
 async function restoreCustomerSession() {
