@@ -170,10 +170,12 @@ footer {
       <a href="#account" style="background:#c9a227;color:#111;padding:10px 16px;border-radius:8px;font-weight:bold;">
         My Account
       </a>
-      <button onclick="window.location.href=window.location.pathname+'?update='+Date.now()"
+      
+<button onclick="updateCaptainWebsite()"
 style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227;border-radius:8px;font-weight:bold;cursor:pointer;">
 🔄 UPDATE TO LATEST VERSION
 </button>
+
     </div>
 
   </div>
@@ -1024,6 +1026,38 @@ document.getElementById("sort").addEventListener("change",render);
 document.getElementById("year").textContent=new Date().getFullYear();
   updateCartCount();
 render();
+    updateCartCount();
+  render();
+
+async function updateCaptainWebsite() {
+  const btn = document.querySelector(
+    'button[onclick="updateCaptainWebsite()"]'
+  );
+
+  if (btn) btn.textContent = "Updating...";
+
+  try {
+    if ("serviceWorker" in navigator) {
+      const registrations =
+        await navigator.serviceWorker.getRegistrations();
+
+      await Promise.all(
+        registrations.map(reg => reg.unregister())
+      );
+    }
+
+    const keys = await caches.keys();
+    await Promise.all(keys.map(key => caches.delete(key)));
+
+    window.location.replace(
+      window.location.pathname + "?v=" + Date.now()
+    );
+  } catch (error) {
+    alert("Update failed. Please try again.");
+    window.location.reload();
+  }
+}
+</script>
 </script>
   <script>
 if ("serviceWorker" in navigator) {
