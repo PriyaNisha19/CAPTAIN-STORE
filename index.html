@@ -306,7 +306,20 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
           <b style="color:#e5c46c;">Customer Information</b>
           <span style="background:#263b2b;color:#8de2a0;padding:6px 10px;border-radius:20px;font-size:11px;">✓ Saved Profile</span>
         </div>
+        <div style="margin-bottom:15px;">
+  <label style="color:#d6b44c;font-weight:bold;">
+    Choose Delivery Address
+  </label>
 
+  <select id="addressChoice"
+    onchange="handleAddressChoice()"
+    style="width:100%;box-sizing:border-box;padding:14px;background:#303030;color:white;border:1px solid #62532e;border-radius:10px;margin-top:8px;">
+
+    <option value="">Select Delivery Address</option>
+    <option value="saved">Use My Account Address</option>
+    <option value="new">Enter New Delivery Address</option>
+  </select>
+</div>
         <div style="display:grid;gap:13px;">
           <input id="customerName" type="text" placeholder="Customer Name *" required
           style="width:100%;box-sizing:border-box;padding:14px;background:#303030;color:white;border:1px solid #62532e;border-radius:10px;">
@@ -1434,34 +1447,86 @@ async function customerLogout() {
 }
 
 
-async function saveCheckoutDetails(){
+async function handleAddressChoice() {
+  const choice = document.getElementById("addressChoice").value;
+
+  const name = document.getElementById("customerName");
+  const mobile = document.getElementById("customerMobile");
+  const address = document.getElementById("customerAddress");
+  const pincode = document.getElementById("customerPincode");
+
+  if (choice === "new") {
+    name.value = "";
+    mobile.value = "";
+    address.value = "";
+    pincode.value = "";
+    checkoutDetails = {};
+    updateDeliveryOptions();
+    return;
+  }
+
+  if (choice === "saved") {
+    const { data: { user } } = await captainSupabase.auth.getUser();
+
+    if (!user) {
+      alert("Please login first!");
+      return;
+    }
+
+    const { data: profile, error } = await captainSupabase
+      .from("profiles")
+      .select("full_name, phone, address, pincode")
+      .eq("id", user.id)
+      .single();
+
+    if (error || !profile) {
+      alert("Saved address not found. Please enter a new address.");
+      return;
+    }
+
+    name.value = profile.full_name || "";
+    mobile.value = profile.phone || "";
+    address.value = profile.address || "";
+    pincode.value = profile.pincode || "";
+
+    updateDeliveryOptions();
+  }
+}
+
+async function saveCheckoutDetails() {
+  const choice = document.getElementById("addressChoice").value;
+
+  if (!choice) {
+    alert("Please choose a delivery address option!");
+    return;
+  }
+
   const name = document.getElementById("customerName").value.trim();
   const mobile = document.getElementById("customerMobile").value.trim();
   const address = document.getElementById("customerAddress").value.trim();
   const pincode = document.getElementById("customerPincode").value.trim();
 
-  if(!name || !mobile || !address){
+  if (!name || !mobile || !address) {
     alert("Please complete your delivery details.");
     return;
   }
 
-  if(!/^[6-9]\d{9}$/.test(mobile)){
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
     alert("Please enter a valid 10-digit mobile number.");
     return;
   }
 
-  if(!/^\d{6}$/.test(pincode)){
+  if (!/^\d{6}$/.test(pincode)) {
     alert("Please enter a valid 6-digit pincode.");
     return;
   }
 
-  checkoutDetails = {name,mobile,address,pincode};
+  checkoutDetails = {name, mobile, address, pincode};
 
   updateDeliveryOptions();
 
-  alert("Delivery details saved successfully!");
+  alert("Delivery address saved successfully!");
 }
-
 
 
 async function restoreCustomerSession() {
