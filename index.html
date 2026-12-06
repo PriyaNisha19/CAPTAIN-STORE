@@ -245,6 +245,11 @@ footer {
         <select id="sort"><option value="default">Sort products</option><option value="az">Name: A to Z</option></select>
       <button class="btn" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
       </div>
+      
+<div id="cartNotice" style="display:none;text-align:center;margin:12px 0;padding:13px;background:#252525;color:#e5c46c;border:1px solid #b89542;border-radius:10px;font-weight:bold;">
+  ✓ Added to Cart Successfully
+</div>
+
       <div class="products" id="productGrid"></div>
     </div>
   </section>
@@ -400,6 +405,16 @@ function render(){
     cart.reduce((sum,item)=>sum+item.qty,0);
 }
 
+  
+  const notice = document.getElementById("cartNotice");
+  if(notice){
+    notice.textContent = "✓ Added to Cart Successfully";
+    notice.style.display = "block";
+    setTimeout(() => {
+      notice.style.display = "none";
+    }, 2000);
+  }
+
 function addToCart(index){
   const product = products[index];
   const sizeIndex = Number(document.getElementById("size-"+index).value);
@@ -427,6 +442,15 @@ function addToCart(index){
   }
 
   updateCartCount();
+  
+const notice = document.getElementById("cartNotice");
+notice.textContent = "✓ Added to Cart Successfully";
+notice.style.display = "block";
+
+setTimeout(() => {
+  notice.style.display = "none";
+}, 2000);
+
 }
 
 
