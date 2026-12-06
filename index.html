@@ -1353,6 +1353,12 @@ if (!captainOrdersChannel) {
 
       ${data.map(o => {
         const status = String(o.status || "pending").toLowerCase();
+        const cancelButton = status === "pending"
+  ? `<button onclick="cancelMyOrder('${o.id}')"
+      style="background:#8b2525;color:white;padding:10px 16px;border:1px solid #d66;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:12px;">
+      ✖ CANCEL ORDER
+    </button>`
+  : "";
         const current = steps.indexOf(status);
 
         return `
@@ -1393,7 +1399,7 @@ if (!captainOrdersChannel) {
               <span style="background:#183b27;color:#75e5a0;padding:7px 11px;border-radius:20px;font-size:10px;">
                 PAYMENT: ${o.payment_status || "Pending"}
               </span>
-
+            ${cancelButton}
               <span style="background:#332b18;color:#e3c46a;padding:7px 11px;border-radius:20px;font-size:10px;">
                 ORDER: ${o.status || "Pending"}
               </span>
@@ -1437,7 +1443,27 @@ if (!captainOrdersChannel) {
     </div>
   `;
 }
+async function cancelMyOrder(orderId) {
+  const confirmCancel = confirm(
+    "Are you sure you want to cancel this order?"
+  );
 
+  if (!confirmCancel) return;
+
+  const { data, error } = await captainSupabase.rpc(
+    "cancel_my_order",
+    { p_order_id: orderId }
+  );
+
+  if (error) {
+    alert("Cancellation failed: " + error.message);
+    return;
+  }
+
+  alert("Order cancelled successfully!");
+
+  await loadMyOrders();
+}
 
 async function customerLogout() {
   const { error } = await captainSupabase.auth.signOut();
