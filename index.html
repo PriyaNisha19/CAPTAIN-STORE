@@ -1138,6 +1138,28 @@ function paymentNotCompleted() {
   document.getElementById("paymentMessage").textContent =
     "Payment not completed. Please pay first.";
 }
+ document.addEventListener("click", function(e) {
+  const button = e.target.closest("#payNowButton");
+  if (!button) return;
+
+  e.preventDefault();
+
+  const amount = cart.reduce(
+    (sum, item) => sum + item.price * item.qty, 0
+  );
+
+  if (amount <= 0) {
+    alert("Please add products to your cart first!");
+    return;
+  }
+
+  const upiLink =
+    "upi://pay?pa=8754113281@ybl&pn=PRIYA%20S&am=" +
+    amount.toFixed(2) +
+    "&cu=INR&tn=CAPTAIN%20STORE";
+
+  window.location.href = upiLink;
+});
   
 async function showOrderSummary() {
   if (!checkoutDetails.name || !checkoutDetails.mobile || !checkoutDetails.address) {
