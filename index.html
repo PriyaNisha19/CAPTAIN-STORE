@@ -363,7 +363,13 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
   <p style="color:white;margin-top:10px;">
     UPI ID: 8754113281@ybl
   </p>
-
+<a id="payNowButton"
+   href="#"
+   style="display:block;background:#d6b44c;color:#111;
+   padding:14px;border-radius:10px;font-weight:bold;
+   text-decoration:none;margin-top:15px;">
+   PAY NOW – OPEN UPI APP
+</a>
   <p style="color:#ccc;font-size:13px;">
     Scan the QR code to make payment.
   </p>
@@ -1005,6 +1011,20 @@ document.addEventListener("change", function(e) {
         e.target.value === "Online" ? "block" : "none";
     }
   }
+});
+  document.getElementById("payNowButton").addEventListener("click", function(e) {
+  e.preventDefault();
+
+  const amount = cart.reduce(
+    (sum, item) => sum + item.price * item.qty, 0
+  );
+
+  const upiLink =
+    "upi://pay?pa=8754113281@ybl&pn=PRIYA%20S&am=" +
+    amount.toFixed(2) +
+    "&cu=INR&tn=CAPTAIN%20STORE%20Order";
+
+  window.location.href = upiLink;
 });
   
 async function showOrderSummary() {
