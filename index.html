@@ -1063,12 +1063,6 @@ if(error){
   btn.textContent = "Send Order to WhatsApp";
   return;
 }
-    console.error("Order save error:", error);
-    alert("Order could not be saved: " + error.message);
-    btn.disabled = false;
-    btn.textContent = "Send Order to WhatsApp";
-    return;
-  }
   
   const message = [
     "NEW ORDER - CAPTAIN STORE",
