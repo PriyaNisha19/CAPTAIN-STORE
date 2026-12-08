@@ -1113,14 +1113,6 @@ function paymentNotCompleted() {
   document.getElementById("paymentMessage").textContent =
     "Payment not completed. Please pay first.";
 }
-
-  const upiLink =
-    "upi://pay?pa=8754113281@ybl&pn=PRIYA%20S&am=" +
-    amount.toFixed(2) +
-    "&cu=INR&tn=CAPTAIN%20STORE%20Order";
-
-  window.location.href = upiLink;
-});
   
 async function showOrderSummary() {
   if (!checkoutDetails.name || !checkoutDetails.mobile || !checkoutDetails.address) {
