@@ -416,11 +416,10 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
   </p>
 
   <input type="file" id="paymentScreenshot"
-    accept="image/*"
-    style="color:white;width:100%;">
-
-  <p id="paymentMessage" style="color:#d6b44c;"></p>
-</div>
+    accept="image/png,image/jpeg,image/jpg"
+    style="color:white;width:100%;"
+    onchange="document.getElementById('paymentMessage').textContent =
+    this.files.length ? 'Selected: ' + this.files[0].name : 'No file selected';">
 
 </div>
         
