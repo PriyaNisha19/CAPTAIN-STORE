@@ -1586,7 +1586,17 @@ if (!captainOrdersChannel) {
     `;
     return;
   }
+const { data: userReviews, error: reviewError } =
+  await captainSupabase
+    .from("order_reviews")
+    .select("order_number, rating, comment")
+    .eq("user_id", user.id);
 
+if (reviewError) {
+  console.error("Review loading error:", reviewError);
+}
+
+const reviews = userReviews || [];
   const steps = ["pending", "confirmed", "packed", "shipped", "delivered"];
 
   msg.innerHTML = `
@@ -1608,7 +1618,9 @@ if (!captainOrdersChannel) {
     </button>`
   : "";
         const current = steps.indexOf(status);
-
+const existingReview = reviews.find(
+  r => r.order_number === o.order_number
+);
         return `
           <div style="background:linear-gradient(145deg,#262626,#171717);border:1px solid #66552e;border-radius:16px;padding:17px;margin:16px 0;">
 
@@ -1684,6 +1696,37 @@ if (!captainOrdersChannel) {
               }).join("")}
 
             </div>
+                        ${status === "delivered" ? `
+              <div style="margin-top:16px;padding:16px;background:#181818;border:1px solid #c9a227;border-radius:12px;">
+
+                <h4 style="color:#e3c46a;">⭐ RATE YOUR EXPERIENCE</h4>
+
+                ${existingReview ? `
+                  <p style="color:#75e5a0;">✓ Your rating: ${existingReview.rating}/5</p>
+                  <p style="color:#ddd;">${existingReview.comment || "No comment added."}</p>
+                  <p style="color:#aaa;font-size:12px;">Your review is awaiting approval.</p>
+                ` : `
+                  <label style="color:white;">Your Rating</label>
+                  <select id="reviewRating-${o.id}"
+                    style="width:100%;padding:12px;margin:8px 0;background:#303030;color:white;border:1px solid #c9a227;border-radius:8px;">
+                    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                    <option value="4">⭐⭐⭐⭐ Very Good</option>
+                    <option value="3">⭐⭐⭐ Good</option>
+                    <option value="2">⭐⭐ Fair</option>
+                    <option value="1">⭐ Poor</option>
+                  </select>
+
+                  <textarea id="reviewComment-${o.id}"
+                    placeholder="Share your feedback..."
+                    style="width:100%;padding:12px;min-height:80px;background:#303030;color:white;border:1px solid #c9a227;border-radius:8px;"></textarea>
+
+                  <button onclick="submitOrderReview('${o.order_number}', '${o.id}')"
+                    style="width:100%;padding:13px;margin-top:10px;background:#c9a227;color:#111;border:0;border-radius:8px;font-weight:bold;">
+                    SUBMIT REVIEW
+                  </button>
+                `}
+              </div>
+            ` : ""}
           </div>
         `;
       }).join("")}
@@ -1691,6 +1734,47 @@ if (!captainOrdersChannel) {
     </div>
   `;
 }
+  
+async function submitOrderReview(orderNumber, orderId) {
+  const { data: { user } } = await captainSupabase.auth.getUser();
+
+  if (!user) {
+    alert("Please login first!");
+    return;
+  }
+
+  const rating = Number(
+    document.getElementById("reviewRating-" + orderId).value
+  );
+
+  const comment = document.getElementById(
+    "reviewComment-" + orderId
+  ).value.trim();
+
+  if (comment.length > 500) {
+    alert("Feedback must be under 500 characters.");
+    return;
+  }
+
+  const { error } = await captainSupabase
+    .from("order_reviews")
+    .insert([{
+      order_number: orderNumber,
+      user_id: user.id,
+      rating: rating,
+      comment: comment,
+      is_approved: false
+    }]);
+
+  if (error) {
+    alert("Review could not be submitted: " + error.message);
+    return;
+  }
+
+  alert("Thank you! Your review has been submitted for approval.");
+  await loadMyOrders();
+}
+
 async function cancelMyOrder(orderId) {
   const confirmCancel = confirm(
     "Are you sure you want to cancel this order?"
