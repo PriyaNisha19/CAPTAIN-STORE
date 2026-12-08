@@ -994,15 +994,17 @@ if (!localDeliveryPincodes.includes(pincode) && paymentMethod !== "Online") {
     encodeURIComponent(message);
 }
 
-document.getElementById("paymentMethod").addEventListener("change", function() {
-  const box = document.getElementById("onlinePaymentBox");
+document.addEventListener("change", function(e) {
+  if (e.target && e.target.id === "paymentMethod") {
+    const box = document.getElementById("onlinePaymentBox");
 
-  if (this.value === "Online") {
-    box.style.display = "block";
-  } else {
-    box.style.display = "none";
+    if (box) {
+      box.style.display =
+        e.target.value === "Online" ? "block" : "none";
+    }
   }
 });
+  
 async function showOrderSummary() {
   if (!checkoutDetails.name || !checkoutDetails.mobile || !checkoutDetails.address) {
     alert("Please save your delivery details first!");
