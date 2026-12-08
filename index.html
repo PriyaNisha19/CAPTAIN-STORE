@@ -373,6 +373,21 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
   <p style="color:#ccc;font-size:13px;">
     Scan the QR code to make payment.
   </p>
+  <div id="paymentConfirmation" style="display:block;margin-top:20px;">
+
+  <p style="color:white;font-weight:bold;">
+    Have you completed the payment?
+  </p>
+
+  <button type="button" onclick="paymentCompleted()">
+    YES, I'VE PAID
+  </button>
+
+  <button type="button" onclick="paymentNotCompleted()">
+    NO, I HAVEN'T PAID
+  </button>
+
+</div>
 </div>
         
         <button class="btn" onclick="saveCheckoutDetails()"
