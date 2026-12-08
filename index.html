@@ -342,7 +342,8 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
 
 <div style="margin-top:15px;">
   <label style="color:#d6b44c;font-weight:bold;">Payment Method</label>
-  <select id="paymentMethod"
+ <select id="paymentMethod"
+    onchange="document.getElementById('onlinePaymentBox').style.display = this.value === 'Online' ? 'block' : 'none'"
     style="width:100%;padding:14px;background:#303030;color:white;border:1px solid #62532e;border-radius:10px;margin-top:8px;">
     <option value="">Select Payment Method</option>
     <option value="COD">Cash on Delivery</option>
@@ -367,6 +368,7 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
     Scan the QR code to make payment.
   </p>
 </div>
+        
         <button class="btn" onclick="saveCheckoutDetails()"
         style="width:100%;margin-top:18px;background:#b89542;color:#171717;border:0;border-radius:10px;padding:14px;font-weight:bold;">
           SAVE DELIVERY DETAILS
