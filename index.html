@@ -1052,7 +1052,17 @@ if (paymentMethod === "Online") {
     : "Courier Delivery"
 };
 
-  console.log("TEST MODE: Order not saved to database.");
+  const { error } = await captainSupabase
+  .from("orders")
+  .insert([orderData]);
+
+if(error){
+  console.error("Order save error:", error);
+  alert("Order could not be saved: " + error.message);
+  btn.disabled = false;
+  btn.textContent = "Send Order to WhatsApp";
+  return;
+}
     console.error("Order save error:", error);
     alert("Order could not be saved: " + error.message);
     btn.disabled = false;
