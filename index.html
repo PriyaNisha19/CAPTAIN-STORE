@@ -1563,11 +1563,11 @@ if (!captainOrdersChannel) {
     </div>
   `;
 
-  const { data, error } = await captainSupabase
-    .from("orders")
-    .select("*")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
+  const { data, error } = await captainSupabase.from("orders")
+  .select("*")
+  .eq("user_id", user.id)
+  .neq("status", "Cancelled")
+  .order("created_at", {ascending:false});
 
   if (error) {
     msg.textContent = "Orders error: " + error.message;
