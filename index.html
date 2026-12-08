@@ -424,6 +424,17 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
   <img id="paymentPreviewImg"
        style="width:150px;height:150px;object-fit:cover;border-radius:10px;">
   <p style="color:#d6b44c;">Payment screenshot selected ✓</p>
+  <button type="button"
+  onclick="
+    document.getElementById('paymentScreenshot').value='';
+    document.getElementById('paymentScreenshot').style.display='block';
+    document.getElementById('paymentImagePreview').style.display='none';
+    document.getElementById('paymentPreviewImg').src='';
+  "
+  style="padding:10px 18px;background:#d6b44c;color:black;
+  border:0;border-radius:8px;font-weight:bold;">
+  CHANGE IMAGE
+</button>
 </div>
 </div>
         
