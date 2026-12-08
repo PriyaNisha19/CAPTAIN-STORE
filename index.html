@@ -1042,6 +1042,19 @@ document.addEventListener("change", function(e) {
     }
   }
 });
+  function paymentCompleted() {
+  document.getElementById("paymentScreenshotBox").style.display = "block";
+
+  document.getElementById("paymentMessage").textContent =
+    "Please upload your payment screenshot.";
+}
+
+function paymentNotCompleted() {
+  document.getElementById("paymentScreenshotBox").style.display = "none";
+
+  document.getElementById("paymentMessage").textContent =
+    "Payment not completed. Please pay first.";
+}
   document.getElementById("payNowButton").addEventListener("click", function(e) {
   e.preventDefault();
 
