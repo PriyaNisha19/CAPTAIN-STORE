@@ -1733,7 +1733,48 @@ const existingReview = reviews.find(
     </div>
   `;
 }
-  
+  async function loadCancelledOrders() {
+  const msg = document.getElementById("cancelledOrdersMessage");
+
+  const { data: { user } } = await captainSupabase.auth.getUser();
+
+  if (!user) {
+    msg.textContent = "Please login first.";
+    return;
+  }
+
+  msg.innerHTML = "Loading cancelled orders...";
+
+  const twentyFourHoursAgo =
+    new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  const { data, error } = await captainSupabase
+    .from("orders")
+    .select("*")
+    .eq("user_id", user.id)
+    .eq("status", "Cancelled")
+    .gte("cancelled_at", twentyFourHoursAgo)
+    .order("cancelled_at", { ascending: false });
+
+  if (error) {
+    msg.textContent = "Could not load cancelled orders: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    msg.innerHTML = "<p>No cancelled orders in the last 24 hours.</p>";
+    return;
+  }
+
+  msg.innerHTML = data.map(o => `
+    <div style="background:#222;padding:15px;margin:12px 0;border:1px solid #c9a227;border-radius:10px;">
+      <h4 style="color:#e3c46a;">Order: ${o.order_number}</h4>
+      <p style="color:white;">Status: Cancelled</p>
+      <p style="color:white;">Total: ₹${o.total}</p>
+      <p style="color:#aaa;">Cancelled: ${new Date(o.cancelled_at).toLocaleString()}</p>
+    </div>
+  `).join("");
+}
 async function submitOrderReview(orderNumber, orderId) {
   const { data: { user } } = await captainSupabase.auth.getUser();
 
