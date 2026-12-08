@@ -1052,11 +1052,7 @@ if (paymentMethod === "Online") {
     : "Courier Delivery"
 };
 
-  const { error } = await captainSupabase
-    .from("orders")
-    .insert([orderData]);
-
-  if(error){
+  console.log("TEST MODE: Order not saved to database.");
     console.error("Order save error:", error);
     alert("Order could not be saved: " + error.message);
     btn.disabled = false;
