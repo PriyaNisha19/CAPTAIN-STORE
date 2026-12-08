@@ -420,7 +420,11 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
     style="color:white;width:100%;"
     onchange="document.getElementById('paymentMessage').textContent =
     this.files.length ? 'Selected: ' + this.files[0].name : 'No file selected';">
-
+<div id="paymentImagePreview" style="display:none;margin-top:12px;">
+  <img id="paymentPreviewImg"
+       style="width:150px;height:150px;object-fit:cover;border-radius:10px;">
+  <p style="color:#d6b44c;">Payment screenshot selected ✓</p>
+</div>
 </div>
         
         <button class="btn" onclick="saveCheckoutDetails()"
@@ -1094,6 +1098,16 @@ document.addEventListener("change", function(e) {
       box.style.display =
         e.target.value === "Online" ? "block" : "none";
     }
+  }
+});
+  document.getElementById("paymentScreenshot").addEventListener("change", function() {
+  const preview = document.getElementById("paymentImagePreview");
+  const previewImg = document.getElementById("paymentPreviewImg");
+
+  if (this.files && this.files[0]) {
+    previewImg.src = URL.createObjectURL(this.files[0]);
+    preview.style.display = "block";
+    this.style.display = "none";
   }
 });
   let paymentConfirmed = false;
