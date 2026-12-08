@@ -1150,16 +1150,36 @@ document.addEventListener("change", function(e) {
       }
     });
 
-    ocrResult.textContent =
-      result.data.text || "No readable text found.";
+   const extractedText = result.data.text || "";
 
-    ocrStatus.textContent =
-      "Screenshot reading completed!";
-  } catch (error) {
-    ocrStatus.textContent =
-      "Unable to read screenshot. Please try again.";
-  }
-});
+ocrResult.textContent = extractedText;
+
+const cleanText = extractedText.toLowerCase().replace(/\s/g, "");
+
+const expectedAmount = cart.reduce(
+  (sum, item) => sum + item.price * item.qty, 0
+);
+
+const amountMatch =
+  cleanText.includes(expectedAmount.toFixed(2)) ||
+  cleanText.includes(expectedAmount.toFixed(0));
+
+const upiMatch = cleanText.includes("8754113281@ybl");
+
+if (amountMatch && upiMatch) {
+  ocrStatus.textContent =
+    "Details matched! Please wait for shop verification.";
+  ocrStatus.style.color = "#4caf50";
+} else {
+  ocrStatus.textContent =
+    "Payment screenshot mismatch! Please attach a valid screenshot and try again.";
+  ocrStatus.style.color = "#ff5555";
+
+  document.getElementById("paymentScreenshot").value = "";
+  document.getElementById("paymentScreenshot").style.display = "block";
+  document.getElementById("paymentImagePreview").style.display = "none";
+  document.getElementById("paymentPreviewImg").src = "";
+}
   
   let paymentConfirmed = false;
   function paymentCompleted() {
