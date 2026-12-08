@@ -2136,5 +2136,57 @@ restoreCustomerSession();
 
 </div>
 
+<script>
+function toggleHelpChat() {
+  const box = document.getElementById("helpChatBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+}
+
+function sendHelpMessage() {
+  const input = document.getElementById("helpChatInput");
+  const messages = document.getElementById("helpChatMessages");
+
+  const question = input.value.trim();
+
+  if (!question) return;
+
+  messages.innerHTML += `
+    <p style="text-align:right;color:#e3c46a;">
+      ${question}
+    </p>
+  `;
+
+  input.value = "";
+
+  let answer = "Thank you for contacting CAPTAIN STORE! Please contact us on WhatsApp for more help.";
+
+  const q = question.toLowerCase();
+
+  if (q.includes("price") || q.includes("vilai")) {
+    answer = "Product prices can be checked in our Products section. 😊";
+  } else if (q.includes("delivery") || q.includes("delivery charge")) {
+    answer = "We provide local delivery in Chennai and courier service to other Tamil Nadu locations. 😊";
+  } else if (q.includes("cod") || q.includes("cash")) {
+    answer = "Cash on Delivery is available for eligible Chennai local deliveries.";
+  } else if (q.includes("order") || q.includes("tracking")) {
+    answer = "Please login and open MY ORDERS to check your order status.";
+  } else if (q.includes("payment") || q.includes("upi")) {
+    answer = "We accept online UPI payment. Payment details are available during checkout.";
+  } else if (q.includes("hello") || q.includes("hi") || q.includes("vanakkam")) {
+    answer = "Vanakkam! ❤️ Welcome to CAPTAIN STORE. How can I help you?";
+  }
+
+  messages.innerHTML += `
+    <p style="color:white;background:#303030;padding:10px;border-radius:8px;">
+      ${answer}
+    </p>
+  `;
+
+  messages.scrollTop = messages.scrollHeight;
+}
+</script>
+
 </body>
 </html>
