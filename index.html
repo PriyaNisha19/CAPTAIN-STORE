@@ -1254,12 +1254,14 @@ async function updateCaptainWebsite() {
 }
 </script>
 </script>
-  <script>
+ 
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js", {
-  updateViaCache: "none"
-})
+      updateViaCache: "none"
+    });
+  });
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
