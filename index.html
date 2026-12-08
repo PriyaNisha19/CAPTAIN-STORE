@@ -1180,7 +1180,11 @@ if (amountMatch && upiMatch) {
   document.getElementById("paymentImagePreview").style.display = "none";
   document.getElementById("paymentPreviewImg").src = "";
 }
-  
+    } catch (error) {
+    ocrStatus.textContent =
+      "Unable to read screenshot. Please try again.";
+  }
+});
   let paymentConfirmed = false;
   function paymentCompleted() {
     paymentConfirmed = true;
