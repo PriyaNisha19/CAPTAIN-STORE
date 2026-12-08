@@ -425,6 +425,14 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
   <img id="paymentPreviewImg"
        style="width:150px;height:150px;object-fit:cover;border-radius:10px;">
   <p style="color:#d6b44c;">Payment screenshot selected ✓</p>
+  <div id="ocrStatus" style="color:#d6b44c;margin-top:10px;">
+  Waiting for screenshot...
+</div>
+
+<div id="ocrResult"
+  style="color:white;background:#202020;padding:10px;
+  margin-top:10px;border-radius:8px;white-space:pre-wrap;">
+</div>
   <button type="button"
   onclick="
     document.getElementById('paymentScreenshot').value='';
@@ -1112,16 +1120,47 @@ document.addEventListener("change", function(e) {
     }
   }
 });
-  document.getElementById("paymentScreenshot").addEventListener("change", function() {
+  document.getElementById("paymentScreenshot").addEventListener("change", async function() {
+  const file = this.files[0];
+  if (!file) return;
+
   const preview = document.getElementById("paymentImagePreview");
   const previewImg = document.getElementById("paymentPreviewImg");
+  const ocrStatus = document.getElementById("ocrStatus");
+  const ocrResult = document.getElementById("ocrResult");
 
-  if (this.files && this.files[0]) {
-    previewImg.src = URL.createObjectURL(this.files[0]);
-    preview.style.display = "block";
-    this.style.display = "none";
+  previewImg.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+  this.style.display = "none";
+
+  ocrStatus.textContent = "Reading payment screenshot...";
+  ocrResult.textContent = "";
+
+  try {
+    if (!window.Tesseract) {
+      throw new Error("OCR library not loaded");
+    }
+
+    const result = await Tesseract.recognize(file, "eng", {
+      logger: function(info) {
+        if (info.status === "recognizing text") {
+          ocrStatus.textContent =
+            "Reading... " + Math.round(info.progress * 100) + "%";
+        }
+      }
+    });
+
+    ocrResult.textContent =
+      result.data.text || "No readable text found.";
+
+    ocrStatus.textContent =
+      "Screenshot reading completed!";
+  } catch (error) {
+    ocrStatus.textContent =
+      "Unable to read screenshot. Please try again.";
   }
 });
+  
   let paymentConfirmed = false;
   function paymentCompleted() {
     paymentConfirmed = true;
