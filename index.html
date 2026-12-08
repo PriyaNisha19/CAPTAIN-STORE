@@ -403,6 +403,25 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
   </button>
 
 </div>
+  
+<div id="paymentScreenshotBox"
+  style="display:none;margin-top:18px;padding:15px;
+  background:#303030;border:1px solid #d6b44c;
+  border-radius:12px;">
+
+  <h3 style="color:#d6b44c;">UPLOAD PAYMENT SCREENSHOT</h3>
+
+  <p style="color:white;">
+    Please select your UPI payment screenshot.
+  </p>
+
+  <input type="file" id="paymentScreenshot"
+    accept="image/*"
+    style="color:white;width:100%;">
+
+  <p id="paymentMessage" style="color:#d6b44c;"></p>
+</div>
+
 </div>
         
         <button class="btn" onclick="saveCheckoutDetails()"
@@ -959,6 +978,18 @@ if (!localDeliveryPincodes.includes(pincode) && paymentMethod !== "Online") {
   alert("Outside Chennai, Online Payment only!");
   return;
 }
+  if (paymentMethod === "Online" && !paymentConfirmed) {
+  alert("Please confirm that you have completed the payment!");
+  return;
+}
+  const screenshotInput = document.getElementById("paymentScreenshot");
+
+if (paymentMethod === "Online") {
+  if (!screenshotInput || !screenshotInput.files.length) {
+    alert("Please upload your payment screenshot!");
+    return;
+  }
+}
   const btn = document.getElementById("whatsappOrderBtn");
   btn.disabled = true;
   btn.textContent = "Saving Your Order...";
@@ -1009,7 +1040,7 @@ if (!localDeliveryPincodes.includes(pincode) && paymentMethod !== "Online") {
     btn.textContent = "Send Order to WhatsApp";
     return;
   }
-
+  
   const message = [
     "NEW ORDER - CAPTAIN STORE",
     "",
@@ -1027,9 +1058,33 @@ if (!localDeliveryPincodes.includes(pincode) && paymentMethod !== "Online") {
     "Total: Rs." + subtotal
   ].join("\n");
 
+if (paymentMethod === "Online") {
+  const screenshotFile = screenshotInput.files[0];
+
+  if (navigator.canShare &&
+      navigator.canShare({ files: [screenshotFile] })) {
+
+    try {
+      await navigator.share({
+        title: "CAPTAIN STORE Payment",
+        text: message,
+        files: [screenshotFile]
+      });
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        alert("Sharing failed. Please try again.");
+      }
+    }
+
+  } else {
+    alert("Screenshot sharing is not supported in this browser. Please use a mobile browser.");
+  }
+
+} else {
   window.location.href =
     "https://wa.me/918754113281?text=" +
     encodeURIComponent(message);
+}
 }
 
 document.addEventListener("change", function(e) {
@@ -1042,7 +1097,9 @@ document.addEventListener("change", function(e) {
     }
   }
 });
+  let paymentConfirmed = false;
   function paymentCompleted() {
+    paymentConfirmed = true;
   document.getElementById("paymentScreenshotBox").style.display = "block";
 
   document.getElementById("paymentMessage").textContent =
@@ -1050,17 +1107,12 @@ document.addEventListener("change", function(e) {
 }
 
 function paymentNotCompleted() {
+  paymentConfirmed = false;
   document.getElementById("paymentScreenshotBox").style.display = "none";
 
   document.getElementById("paymentMessage").textContent =
     "Payment not completed. Please pay first.";
 }
-  document.getElementById("payNowButton").addEventListener("click", function(e) {
-  e.preventDefault();
-
-  const amount = cart.reduce(
-    (sum, item) => sum + item.price * item.qty, 0
-  );
 
   const upiLink =
     "upi://pay?pa=8754113281@ybl&pn=PRIYA%20S&am=" +
