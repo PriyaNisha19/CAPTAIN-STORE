@@ -1172,13 +1172,8 @@ if (amountMatch && upiMatch) {
   ocrStatus.style.color = "#4caf50";
 } else {
   ocrStatus.textContent =
-    "Payment screenshot mismatch! Please attach a valid screenshot and try again.";
+    "Details not matched. Please check your screenshot or change the image.";
   ocrStatus.style.color = "#ff5555";
-
-  document.getElementById("paymentScreenshot").value = "";
-  document.getElementById("paymentScreenshot").style.display = "block";
-  document.getElementById("paymentImagePreview").style.display = "none";
-  document.getElementById("paymentPreviewImg").src = "";
 }
     } catch (error) {
     ocrStatus.textContent =
