@@ -1499,6 +1499,8 @@ window.showAddProductForm = function() {
       <input id="newProductCat" placeholder="Category (Masalas / Rice & Grains / Daily Essentials)" style="width:100%;padding:10px;margin:6px 0;">
       <input id="newProductEmoji" placeholder="Emoji (🌶️)" style="width:100%;padding:10px;margin:6px 0;">
       <input id="newProductDesc" placeholder="Description" style="width:100%;padding:10px;margin:6px 0;">
+      <input id="newProductImage" type="file" accept="image/*"
+  style="width:100%;padding:10px;margin:6px 0;color:white;">
       <input id="newProductSizes" placeholder="Sizes: 50g:27,100g:55" style="width:100%;padding:10px;margin:6px 0;">
 
       <button onclick="saveNewProduct()" style="padding:12px;background:#c9a227;color:#173d2b;border:0;border-radius:8px;font-weight:bold;width:100%;margin-top:10px;">
@@ -1512,12 +1514,14 @@ window.showAddProductForm = function() {
   `;
 };
 
-  window.saveNewProduct = async function() {
+
+window.saveNewProduct = async function() {
   const name = document.getElementById("newProductName").value.trim();
   const cat = document.getElementById("newProductCat").value.trim();
   const emoji = document.getElementById("newProductEmoji").value.trim();
   const desc = document.getElementById("newProductDesc").value.trim();
   const sizeText = document.getElementById("newProductSizes").value.trim();
+  const imageFile = document.getElementById("newProductImage").files[0];
 
   if (!name || !cat || !sizeText) {
     alert("Product name, category and sizes fill pannu.");
@@ -1534,6 +1538,43 @@ window.showAddProductForm = function() {
     return;
   }
 
+  let imagePath = null;
+
+  if (imageFile) {
+    if (!imageFile.type.startsWith("image/")) {
+      alert("Image file mattum select pannu.");
+      return;
+    }
+
+    if (imageFile.size > 5 * 1024 * 1024) {
+      alert("Image size 5MB-kku keela irukkanum.");
+      return;
+    }
+
+    const fileName = Date.now() + "-" +
+      imageFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const { error: uploadError } = await captainSupabase
+      .storage
+      .from("product-images")
+      .upload(fileName, imageFile, {
+        contentType: imageFile.type,
+        upsert: false
+      });
+
+    if (uploadError) {
+      alert("Image upload failed: " + uploadError.message);
+      return;
+    }
+
+    const { data: imageData } = captainSupabase
+      .storage
+      .from("product-images")
+      .getPublicUrl(fileName);
+
+    imagePath = imageData.publicUrl;
+  }
+
   const { error } = await captainSupabase
     .from("products")
     .insert([{
@@ -1542,6 +1583,7 @@ window.showAddProductForm = function() {
       emoji,
       desc,
       sizes,
+      image_path: imagePath,
       is_active: true,
       sort_order: products.length + 1
     }]);
@@ -1556,31 +1598,6 @@ window.showAddProductForm = function() {
   alert("New product added successfully!");
 };
 
-  window.deleteProduct = async function(productId, productName) {
-  if (!confirm("Delete " + productName + " product?")) {
-    return;
-  }
-
-  const { error } = await captainSupabase
-    .from("products")
-    .update({ is_active: false })
-    .eq("id", productId);
-
-  if (error) {
-    alert("Delete failed: " + error.message);
-    return;
-  }
-
-  const index = products.findIndex(p => p.id === productId);
-  if (index !== -1) {
-    products.splice(index, 1);
-  }
-
-  render();
-  window.showAdminProducts();
-
-  alert("Product deleted successfully!");
-};
   
   async function customerSignup() {
   const name = document.getElementById("accountName").value;
