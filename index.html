@@ -1413,6 +1413,30 @@ async function loadProductsFromDatabase() {
   }
 }
 
+function showAdminProducts() {
+  const msg = document.getElementById("ordersMessage");
+
+  msg.innerHTML = `
+    <div style="background:#173d2b;color:white;padding:20px;border:2px solid #c9a227;border-radius:15px;">
+      <h2 style="color:#c9a227;text-align:center;">MANAGE PRODUCTS</h2>
+      <p>Total Products: ${products.length}</p>
+      <div id="adminProductList"></div>
+      <button onclick="customerLogout()" style="padding:12px;background:#333;color:white;border:1px solid #c9a227;border-radius:8px;">
+        LOG OUT
+      </button>
+    </div>
+  `;
+
+  document.getElementById("adminProductList").innerHTML =
+    products.map(p => `
+      <div style="padding:12px;margin:10px 0;background:#292929;border:1px solid #80651f;border-radius:8px;">
+        <b style="color:#d6b44c;">${p.name}</b>
+        <p>${p.cat}</p>
+        <p>${p.sizes.map(s => s[0] + " - ₹" + s[1]).join(" | ")}</p>
+      </div>
+    `).join("");
+}
+
   async function customerSignup() {
   const name = document.getElementById("accountName").value;
   const email = document.getElementById("customerEmail").value;
@@ -1472,20 +1496,28 @@ async function customerLogin() {
     return;
   }
 
-  if (adminData?.role === "admin") {
-    msg.innerHTML = `
-      <div style="background:#173d2b;color:white;padding:25px;border:2px solid #c9a227;border-radius:15px;text-align:center;">
-        <h2 style="color:#c9a227;">CAPTAIN STORE</h2>
-        <h3>ADMIN CONTROL PANEL</h3>
-        <p>Welcome, ${user.user_metadata.full_name || "Admin"}!</p>
-        <p>Admin access verified successfully.</p>
-        <button onclick="customerLogout()" style="padding:12px;background:#c9a227;color:#173d2b;border:0;border-radius:8px;font-weight:bold;">
-          LOG OUT
-        </button>
-      </div>
-    `;
-    return;
-  }
+  
+if (adminData?.role === "admin") {
+  msg.innerHTML = `
+    <div style="background:#173d2b;color:white;padding:25px;border:2px solid #c9a227;border-radius:15px;text-align:center;">
+      <h2 style="color:#c9a227;">CAPTAIN STORE</h2>
+      <h3>ADMIN CONTROL PANEL</h3>
+      <p>Welcome, ${user.user_metadata.full_name || "Admin"}!</p>
+      <p>Admin access verified successfully.</p>
+
+      <button onclick="showAdminProducts()" style="padding:13px;background:#c9a227;color:#173d2b;border:0;border-radius:8px;font-weight:bold;width:100%;margin:10px 0;">
+        MANAGE PRODUCTS
+      </button>
+
+      <button onclick="customerLogout()" style="padding:12px;background:#333;color:white;border:1px solid #c9a227;border-radius:8px;font-weight:bold;">
+        LOG OUT
+      </button>
+    </div>
+  `;
+  return;
+}
+
+   
 
   msg.innerHTML = `
   <style>
