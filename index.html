@@ -618,7 +618,12 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
       <input type="email" id="customerEmail" placeholder="Email Address">
       <input type="password" id="customerPassword" placeholder="Password">
       <button onclick="customerSignup()">Create Account</button>
-      <button onclick="customerLogin()">Login</button>
+     <button onclick="customerLogin()">Login</button>
+
+<button onclick="customerForgotPassword()"
+  style="background:#c9a227;color:#173d2b;margin-top:10px;">
+  Forgot Password?
+</button>
       <button class="btn" onclick="loadMyOrders()">
         📦 MY ORDERS
         <button class="btn" onclick="loadCancelledOrders()">
@@ -1537,6 +1542,23 @@ async function customerLogin() {
 }
 
 let captainOrdersChannel = null;
+    async function customerForgotPassword() {
+  const email = document.getElementById("customerEmail").value.trim();
+  const msg = document.getElementById("accountMessage");
+
+  if (!email) {
+    msg.textContent = "Please enter your email first.";
+    return;
+  }
+
+  const { error } = await captainSupabase.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://priyanisha19.github.io/CAPTAIN-STORE/"
+  });
+
+  msg.textContent = error
+    ? error.message
+    : "Password reset link sent! Please check your email.";
+}
 async function loadMyOrders() {
   const msg = document.getElementById("accountMessage");
   const { data: { user } } = await captainSupabase.auth.getUser();
