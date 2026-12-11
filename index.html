@@ -1413,29 +1413,40 @@ async function loadProductsFromDatabase() {
   }
 }
 
-function showAdminProducts() {
-  const msg = document.getElementById("ordersMessage");
 
-  msg.innerHTML = `
-    <div style="background:#173d2b;color:white;padding:20px;border:2px solid #c9a227;border-radius:15px;">
-      <h2 style="color:#c9a227;text-align:center;">MANAGE PRODUCTS</h2>
-      <p>Total Products: ${products.length}</p>
-      <div id="adminProductList"></div>
-      <button onclick="customerLogout()" style="padding:12px;background:#333;color:white;border:1px solid #c9a227;border-radius:8px;">
-        LOG OUT
-      </button>
-    </div>
-  `;
+async function saveProductPrices(productId) {
+  const product = products.find(p => p.id === productId);
+  if (!product) return;
 
-  document.getElementById("adminProductList").innerHTML =
-    products.map(p => `
-      <div style="padding:12px;margin:10px 0;background:#292929;border:1px solid #80651f;border-radius:8px;">
-        <b style="color:#d6b44c;">${p.name}</b>
-        <p>${p.cat}</p>
-        <p>${p.sizes.map(s => s[0] + " - ₹" + s[1]).join(" | ")}</p>
-      </div>
-    `).join("");
+  const newSizes = product.sizes.map((s, j) => {
+    const input = document.getElementById(
+      `price-${productId}-${j}`
+    );
+    return [s[0], Number(input.value)];
+  });
+
+  if (newSizes.some(s => !Number.isFinite(s[1]) || s[1] < 0)) {
+    alert("Please enter valid prices.");
+    return;
+  }
+
+  const { error } = await captainSupabase
+    .from("products")
+    .update({ sizes: newSizes })
+    .eq("id", productId);
+
+  if (error) {
+    alert("Price update failed: " + error.message);
+    return;
+  }
+
+  product.sizes = newSizes;
+  render();
+  showAdminProducts();
+
+  alert("Product prices updated successfully!");
 }
+
 
   async function customerSignup() {
   const name = document.getElementById("accountName").value;
