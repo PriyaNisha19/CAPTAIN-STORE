@@ -1450,6 +1450,10 @@ const captainSupabase = window.supabase.createClient(
           style="padding:10px;background:#c9a227;color:#173d2b;border:0;border-radius:7px;font-weight:bold;">
           SAVE PRICE
         </button>
+        <button onclick="deleteProduct('${p.id}', '${p.name}')"
+  style="padding:10px;background:#b83232;color:white;border:0;border-radius:7px;font-weight:bold;margin:8px 0;">
+  DELETE PRODUCT
+</button>
       </div>
     `).join("");
 };
@@ -1550,6 +1554,32 @@ window.showAddProductForm = function() {
   await window.loadProductsFromDatabase();
   window.showAdminProducts();
   alert("New product added successfully!");
+};
+
+  window.deleteProduct = async function(productId, productName) {
+  if (!confirm("Delete " + productName + " product?")) {
+    return;
+  }
+
+  const { error } = await captainSupabase
+    .from("products")
+    .update({ is_active: false })
+    .eq("id", productId);
+
+  if (error) {
+    alert("Delete failed: " + error.message);
+    return;
+  }
+
+  const index = products.findIndex(p => p.id === productId);
+  if (index !== -1) {
+    products.splice(index, 1);
+  }
+
+  render();
+  window.showAdminProducts();
+
+  alert("Product deleted successfully!");
 };
   
   async function customerSignup() {
