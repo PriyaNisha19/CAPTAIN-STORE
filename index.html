@@ -1439,6 +1439,32 @@ async function customerLogin() {
     return;
   }
 
+  const { data: adminData, error: adminError } = await captainSupabase
+    .from("admin_users")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (adminError) {
+    msg.textContent = "Admin access check failed: " + adminError.message;
+    return;
+  }
+
+  if (adminData?.role === "admin") {
+    msg.innerHTML = `
+      <div style="background:#173d2b;color:white;padding:25px;border:2px solid #c9a227;border-radius:15px;text-align:center;">
+        <h2 style="color:#c9a227;">CAPTAIN STORE</h2>
+        <h3>ADMIN CONTROL PANEL</h3>
+        <p>Welcome, ${user.user_metadata.full_name || "Admin"}!</p>
+        <p>Admin access verified successfully.</p>
+        <button onclick="customerLogout()" style="padding:12px;background:#c9a227;color:#173d2b;border:0;border-radius:8px;font-weight:bold;">
+          LOG OUT
+        </button>
+      </div>
+    `;
+    return;
+  }
+
   msg.innerHTML = `
   <style>
   .captain-profile {
