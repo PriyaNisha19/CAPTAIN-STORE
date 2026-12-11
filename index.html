@@ -1279,8 +1279,8 @@ document.getElementById("year").textContent=new Date().getFullYear();
   updateCartCount();
 render();
     updateCartCount();
-  loadProductsFromDatabase();
-  
+
+window.loadProductsFromDatabase();  
 const localDeliveryPincodes = [
   "600001","600002","600003","600004","600005",
   "600006","600007","600008","600009","600010",
@@ -1392,8 +1392,7 @@ const captainSupabase = window.supabase.createClient(
     }
   }
 );
-  
-async function loadProductsFromDatabase() {
+ window.loadProductsFromDatabase = async function() {
   const { data, error } = await captainSupabase
     .from("products")
     .select("*")
@@ -1412,7 +1411,6 @@ async function loadProductsFromDatabase() {
     render();
   }
 }
-
 
 async function saveProductPrices(productId) {
   const product = products.find(p => p.id === productId);
