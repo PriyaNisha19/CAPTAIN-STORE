@@ -1398,14 +1398,17 @@ const captainSupabase = window.supabase.createClient(
   }
 
   const { error } = await captainSupabase.auth.signUp({
-    email,
-    password,
-    options: { data: { full_name: name } }
-  });
+  email,
+  password,
+  options: {
+    data: { full_name: name },
+    emailRedirectTo: "https://priyanisha19.github.io/CAPTAIN-STORE/"
+  }
+});
 
-  msg.textContent = error ? error.message : "Account created! Check your email if confirmation is required.";
-}
-
+msg.textContent = error
+  ? error.message
+  : "Account created! Check your email to confirm.";
 
 async function customerLogin() {
   const email = document.getElementById("customerEmail").value.trim();
