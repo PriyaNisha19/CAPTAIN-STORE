@@ -1410,7 +1410,7 @@ const captainSupabase = window.supabase.createClient(
     products.push(...data);
     render();
   }
-}
+};
 
 async function saveProductPrices(productId) {
   const product = products.find(p => p.id === productId);
