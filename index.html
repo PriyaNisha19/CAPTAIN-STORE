@@ -1412,6 +1412,44 @@ const captainSupabase = window.supabase.createClient(
   }
 };
  window.loadProductsFromDatabase();
+  window.showAdminProducts = function() {
+  const msg = document.getElementById("ordersMessage");
+
+  msg.innerHTML = `
+    <div style="background:#173d2b;color:white;padding:20px;border:2px solid #c9a227;border-radius:15px;">
+      <h2 style="color:#c9a227;text-align:center;">MANAGE PRODUCTS</h2>
+      <p>Total Products: ${products.length}</p>
+      <div id="adminProductList"></div>
+      <button onclick="customerLogout()" style="padding:12px;background:#333;color:white;border:1px solid #c9a227;border-radius:8px;">
+        LOG OUT
+      </button>
+    </div>
+  `;
+
+  document.getElementById("adminProductList").innerHTML =
+    products.map(p => `
+      <div style="padding:12px;margin:10px 0;background:#292929;border:1px solid #80651f;border-radius:8px;">
+        <b style="color:#d6b44c;">${p.name}</b>
+        <p>${p.cat}</p>
+
+        ${p.sizes.map((s,j) => `
+          <div style="display:flex;gap:8px;align-items:center;margin:8px 0;">
+            <span style="width:100px;">${s[0]}</span>
+            <span>₹</span>
+            <input type="number" min="0"
+              id="price-${p.id}-${j}"
+              value="${s[1]}"
+              style="width:90px;padding:8px;">
+          </div>
+        `).join("")}
+
+        <button onclick="saveProductPrices('${p.id}')"
+          style="padding:10px;background:#c9a227;color:#173d2b;border:0;border-radius:7px;font-weight:bold;">
+          SAVE PRICE
+        </button>
+      </div>
+    `).join("");
+};
 async function saveProductPrices(productId) {
   const product = products.find(p => p.id === productId);
   if (!product) return;
