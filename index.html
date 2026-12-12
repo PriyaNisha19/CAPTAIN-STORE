@@ -1598,6 +1598,26 @@ window.saveNewProduct = async function() {
   alert("New product added successfully!");
 };
 
+  window.deleteProduct = async function(productId, productName) {
+  if (!confirm("Delete " + productName + " product?")) {
+    return;
+  }
+
+  const { error } = await captainSupabase
+    .from("products")
+    .update({ is_active: false })
+    .eq("id", productId);
+
+  if (error) {
+    alert("Delete failed: " + error.message);
+    return;
+  }
+
+  await window.loadProductsFromDatabase();
+  window.showAdminProducts();
+
+  alert("Product deleted successfully!");
+};
   
   async function customerSignup() {
   const name = document.getElementById("accountName").value;
