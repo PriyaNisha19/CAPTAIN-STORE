@@ -331,11 +331,16 @@ style="background:#173d2b;color:white;padding:10px 14px;border:1px solid #c9a227
           <input id="customerMobile" type="tel" placeholder="Mobile Number *" required
           style="width:100%;box-sizing:border-box;padding:14px;background:#303030;color:white;border:1px solid #62532e;border-radius:10px;">
 
-          <textarea id="customerAddress" placeholder="Full Delivery Address *" required
-          style="width:100%;box-sizing:border-box;padding:14px;background:#303030;color:white;border:1px solid #62532e;border-radius:10px;min-height:90px;"></textarea>
+          <label style="color:#d6b44c;font-weight:bold;">
+  Pincode <span style="color:red;">*</span>
+</label>
 
-          <input id="customerPincode" type="text" placeholder="Pincode *" required>
-          style="width:100%;box-sizing:border-box;padding:14px;background:#303030;color:white;border:1px solid #62532e;border-radius:10px;">
+<input id="customerPincode" type="text"
+  placeholder="Enter 6-digit Pincode"
+  maxlength="6"
+  inputmode="numeric"
+  required
+  style="width:100%;box-sizing:border-box;padding:14px;background:#303030;color:white;border:1px solid #62532e;border-radius:10px;">
         </div>
           <div style="margin-top:15px;">
   <label style="color:#d6b44c;font-weight:bold;">Delivery Method</label>
