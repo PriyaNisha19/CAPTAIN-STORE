@@ -1279,8 +1279,7 @@ document.getElementById("year").textContent=new Date().getFullYear();
   updateCartCount();
 render();
     updateCartCount();
-
-window.loadProductsFromDatabase();  
+ 
 const localDeliveryPincodes = [
   "600001","600002","600003","600004","600005",
   "600006","600007","600008","600009","600010",
@@ -1335,6 +1334,7 @@ function updateDeliveryOptions() {
 
 document.getElementById("customerPincode")
   .addEventListener("input", updateDeliveryOptions);
+  
 async function updateCaptainWebsite() {
   const btn = document.querySelector(
     'button[onclick="updateCaptainWebsite()"]'
