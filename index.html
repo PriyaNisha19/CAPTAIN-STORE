@@ -2504,6 +2504,100 @@ function sendHelpMessage() {
   messages.scrollTop = messages.scrollHeight;
 }
 </script>
+<section id="customer-reviews" style="padding:25px;margin:20px 0;">
+  <h2>Customer Reviews ⭐</h2>
 
+  <form id="reviewForm">
+    <input id="reviewName" placeholder="Your Name" required maxlength="50"
+      style="width:100%;padding:12px;margin:8px 0;">
+
+    <select id="reviewRating" required
+      style="width:100%;padding:12px;margin:8px 0;">
+      <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+      <option value="4">⭐⭐⭐⭐ - Very Good</option>
+      <option value="3">⭐⭐⭐ - Good</option>
+      <option value="2">⭐⭐ - Average</option>
+      <option value="1">⭐ - Poor</option>
+    </select>
+
+    <textarea id="reviewText" placeholder="Write your review..."
+      required minlength="5" maxlength="1000"
+      style="width:100%;padding:12px;margin:8px 0;"></textarea>
+
+    <button type="submit">Submit Review</button>
+  </form>
+
+  <p id="reviewMessage"></p>
+
+  <h3>What Our Customers Say</h3>
+  <div id="approvedReviews">Loading reviews...</div>
+</section>
+
+<script>
+async function loadCustomerReviews() {
+  const container = document.getElementById("approvedReviews");
+
+  const { data, error } = await captainSupabase
+    .from("customer_reviews")
+    .select("customer_name,rating,review,created_at")
+    .eq("approved", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Unable to load reviews.";
+    return;
+  }
+
+  container.replaceChildren();
+
+  if (!data.length) {
+    container.textContent = "Be the first to review CAPTAIN STORE!";
+    return;
+  }
+
+  data.forEach(item => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "padding:15px;margin:12px 0;border:1px solid #ccc;border-radius:10px;";
+
+    const name = document.createElement("strong");
+    name.textContent = item.customer_name;
+
+    const stars = document.createElement("p");
+    stars.textContent = "⭐".repeat(item.rating);
+
+    const review = document.createElement("p");
+    review.textContent = item.review;
+
+    card.append(name, stars, review);
+    container.appendChild(card);
+  });
+}
+
+document.getElementById("reviewForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("reviewMessage");
+  message.textContent = "Submitting...";
+
+  const { error } = await captainSupabase
+    .from("customer_reviews")
+    .insert([{
+      customer_name: document.getElementById("reviewName").value.trim(),
+      rating: Number(document.getElementById("reviewRating").value),
+      review: document.getElementById("reviewText").value.trim()
+    }]);
+
+  if (error) {
+    message.textContent = "Could not submit review. Please try again.";
+    return;
+  }
+
+  message.textContent = "Thank you! Your review will appear after approval.";
+  this.reset();
+});
+
+loadCustomerReviews();
+</script>
 </body>
 </html>
