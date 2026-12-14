@@ -2549,13 +2549,60 @@ async function loadCustomerReviews() {
   }
 
   container.replaceChildren();
+const sampleReviews = [
+  {
+    customer_name: "Priya",
+    rating: 5,
+    review: "Good quality products and excellent service!"
+  },
+  {
+    customer_name: "Kumar",
+    rating: 5,
+    review: "Fresh groceries at reasonable prices."
+  },
+  {
+    customer_name: "Anitha",
+    rating: 4,
+    review: "Good masala quality. Happy with the purchase."
+  },
+  {
+    customer_name: "Ramesh",
+    rating: 5,
+    review: "Fast delivery and friendly service."
+  },
+  {
+    customer_name: "Divya",
+    rating: 5,
+    review: "Very good shopping experience at CAPTAIN STORE."
+  }
+];
+  
+  const displayReviews = [...sampleReviews, ...data];
 
-  if (!data.length) {
-    container.textContent = "Be the first to review CAPTAIN STORE!";
-    return;
+displayReviews.forEach(item => {
+  const card = document.createElement("div");
+  card.style.cssText =
+    "padding:15px;margin:12px 0;border:1px solid #ccc;border-radius:10px;";
+
+  const name = document.createElement("strong");
+  name.textContent = item.customer_name;
+
+  const stars = document.createElement("p");
+  stars.textContent = "⭐".repeat(item.rating);
+
+  const review = document.createElement("p");
+  review.textContent = item.review;
+
+  const tag = document.createElement("small");
+  if (sampleReviews.includes(item)) {
+    tag.textContent = "Sample Review";
+    tag.style.color = "#b8860b";
   }
 
-  data.forEach(item => {
+  card.append(name, tag, stars, review);
+  container.appendChild(card);
+});
+  
     const card = document.createElement("div");
     card.style.cssText =
       "padding:15px;margin:12px 0;border:1px solid #ccc;border-radius:10px;";
