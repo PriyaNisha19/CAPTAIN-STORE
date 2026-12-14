@@ -2589,9 +2589,10 @@ document.getElementById("reviewForm").addEventListener("submit", async function(
     }]);
 
   if (error) {
-    message.textContent = "Could not submit review. Please try again.";
-    return;
-  }
+  message.textContent = "Error: " + error.message;
+  console.error("Review Error:", error);
+  return;
+}
 
   message.textContent = "Thank you! Your review will appear after approval.";
   this.reset();
