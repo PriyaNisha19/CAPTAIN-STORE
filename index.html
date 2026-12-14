@@ -2577,13 +2577,7 @@ async function loadCustomerReviews() {
     const review = document.createElement("p");
     review.textContent = item.review;
 
-    const tag = document.createElement("small");
-    if (sampleReviews.includes(item)) {
-      tag.textContent = "Sample Review";
-      tag.style.color = "#b8860b";
-    }
-
-    card.append(name, tag, stars, review);
+    card.append(name, stars, review);
     container.appendChild(card);
   });
 }
