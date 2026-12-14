@@ -2534,8 +2534,20 @@ function sendHelpMessage() {
 </section>
 
 <script>
+
 async function loadCustomerReviews() {
   const container = document.getElementById("approvedReviews");
+  container.textContent = "Loading reviews...";
+
+  const sampleReviews = [
+    { customer_name: "Priya", rating: 5, review: "Good quality products and excellent service!" },
+    { customer_name: "Kumar", rating: 5, review: "Fresh groceries at reasonable prices." },
+    { customer_name: "Anitha", rating: 4, review: "Good masala quality. Happy with the purchase." },
+    { customer_name: "Ramesh", rating: 5, review: "Fast delivery and friendly service." },
+    { customer_name: "Divya", rating: 5, review: "Very good shopping experience at CAPTAIN STORE." }
+  ];
+
+  container.replaceChildren();
 
   const { data, error } = await captainSupabase
     .from("customer_reviews")
@@ -2544,65 +2556,14 @@ async function loadCustomerReviews() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    container.textContent = "Unable to load reviews.";
+    console.error("Review Loading Error:", error);
+    container.textContent = "Unable to load customer reviews.";
     return;
   }
 
-  container.replaceChildren();
-const sampleReviews = [
-  {
-    customer_name: "Priya",
-    rating: 5,
-    review: "Good quality products and excellent service!"
-  },
-  {
-    customer_name: "Kumar",
-    rating: 5,
-    review: "Fresh groceries at reasonable prices."
-  },
-  {
-    customer_name: "Anitha",
-    rating: 4,
-    review: "Good masala quality. Happy with the purchase."
-  },
-  {
-    customer_name: "Ramesh",
-    rating: 5,
-    review: "Fast delivery and friendly service."
-  },
-  {
-    customer_name: "Divya",
-    rating: 5,
-    review: "Very good shopping experience at CAPTAIN STORE."
-  }
-];
-  
-  const displayReviews = [...sampleReviews, ...data];
+  const displayReviews = [...sampleReviews, ...(data || [])];
 
-displayReviews.forEach(item => {
-  const card = document.createElement("div");
-  card.style.cssText =
-    "padding:15px;margin:12px 0;border:1px solid #ccc;border-radius:10px;";
-
-  const name = document.createElement("strong");
-  name.textContent = item.customer_name;
-
-  const stars = document.createElement("p");
-  stars.textContent = "⭐".repeat(item.rating);
-
-  const review = document.createElement("p");
-  review.textContent = item.review;
-
-  const tag = document.createElement("small");
-  if (sampleReviews.includes(item)) {
-    tag.textContent = "Sample Review";
-    tag.style.color = "#b8860b";
-  }
-
-  card.append(name, tag, stars, review);
-  container.appendChild(card);
-});
-  
+  displayReviews.forEach(item => {
     const card = document.createElement("div");
     card.style.cssText =
       "padding:15px;margin:12px 0;border:1px solid #ccc;border-radius:10px;";
@@ -2616,34 +2577,16 @@ displayReviews.forEach(item => {
     const review = document.createElement("p");
     review.textContent = item.review;
 
-    card.append(name, stars, review);
+    const tag = document.createElement("small");
+    if (sampleReviews.includes(item)) {
+      tag.textContent = "Sample Review";
+      tag.style.color = "#b8860b";
+    }
+
+    card.append(name, tag, stars, review);
     container.appendChild(card);
   });
 }
-
-document.getElementById("reviewForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const message = document.getElementById("reviewMessage");
-  message.textContent = "Submitting...";
-
-  const { error } = await captainSupabase
-    .from("customer_reviews")
-    .insert([{
-      customer_name: document.getElementById("reviewName").value.trim(),
-      rating: Number(document.getElementById("reviewRating").value),
-      review: document.getElementById("reviewText").value.trim()
-    }]);
-
-  if (error) {
-  message.textContent = "Error: " + error.message;
-  console.error("Review Error:", error);
-  return;
-}
-
-  message.textContent = "Thank you! Your review will appear after approval.";
-  this.reset();
-});
 
 loadCustomerReviews();
 </script>
